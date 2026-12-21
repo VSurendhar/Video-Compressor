@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Compressor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --w-pay:800; --w-title:700; --w-label:600; --w-meta:500; --w-body:400;
+  /* Neutral black surfaces. One accent: grape green. The mascot carries the only other colours (green grape, golden raisin). */
+  --ink:#050505; --p900:#0A0A0B; --p800:#141415; --p700:#1D1D1F; --p600:#2A2A2D; --line:#262628; --line2:#3A3A3E;
+  --text:#F3F3F1; --muted:#A2A2A8; --accent:#B4E763; --accent-ink:#0F1A03; --leaf:var(--accent); --gold:#FFD95E; --rose:#FF7B7B;
+  --f-display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(820px 620px at 76% 44%,rgba(180,231,99,.09),transparent 64%),var(--ink);color:var(--text);font-family:var(--f-body);min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Website ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1140px;margin:0 auto;padding:18px 24px 0}
+.ver{display:flex;align-items:center;gap:10px;font-size:14px;line-height:20px;color:var(--muted);font-weight:700}
+.ver select{appearance:none;-webkit-appearance:none;height:42px;padding:0 40px 0 14px;border-radius:14px;border:2px solid var(--line2);background:var(--p700) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23A2A2A8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--text);font:700 14px/20px var(--f-body);cursor:pointer}
+.ver select option{background:#1D1D1F;color:#F3F3F1}
+.stage{display:grid;grid-template-columns:minmax(300px,470px) minmax(0,1fr);gap:56px;align-items:center;max-width:1140px;margin:0 auto;padding:12px 24px 28px;min-height:calc(100vh - 62px)}
+.copy{display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:12px;font:800 24px/34px var(--f-display);letter-spacing:-.01em}
+.copy h1{margin:0;font:800 clamp(36px,4.6vw,56px)/1.02 var(--f-display);letter-spacing:-.025em;text-wrap:balance}
+.copy .lede{margin:0;font-size:18px;line-height:28px;color:var(--muted);max-width:44ch}
+.feats{display:flex;flex-direction:column;gap:18px;margin:0;padding:0;list-style:none}
+.feats li{display:flex;gap:14px;align-items:flex-start}
+.feats .fi{flex:none;width:40px;height:40px;border-radius:14px;background:var(--p700);border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.feats b{display:block;font:700 16px/22px var(--f-body);margin-bottom:2px}
+.feats span{color:var(--muted);font-size:16px;line-height:24px}
+.try{background:var(--p800);border:2px solid var(--line);border-radius:22px;padding:20px 22px}
+.try h2{margin:0 0 12px;font:700 16px/22px var(--f-body)}
+.try ol{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.try li{counter-increment:s;display:flex;gap:12px;font-size:14px;line-height:20px;color:var(--muted)}
+.try li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 12px/22px var(--f-body);text-align:center}
+.try li b{color:var(--text);font-weight:700}
+.copy .acts{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.copy .fine{font-size:14px;color:var(--muted);line-height:22px;max-width:46ch;margin:0}
+.rbtn{height:44px;padding:0 18px;border-radius:14px;border:2px solid var(--line2);background:var(--p700);font-weight:700;font-size:14px;line-height:20px}
+.rbtn:hover{background:var(--p600)}
+.device-col{display:flex;justify-content:center}
+.device-wrap{position:relative}
+.device{position:absolute;left:0;top:0;width:404px;height:824px;transform-origin:0 0}
+.device::before,.device::after{content:"";position:absolute;width:4px;border-radius:2px;background:#1A1A1C}
+.device::before{right:-4px;top:196px;height:78px}
+.device::after{left:-4px;top:150px;height:56px;box-shadow:0 70px 0 #1A1A1C}
+.bezel{width:404px;height:824px;border-radius:58px;background:#030303;padding:12px;box-shadow:0 0 0 2px #2A2A2D,0 0 0 6px #080808,0 40px 80px -20px rgba(0,0,0,.8),0 0 140px -30px rgba(180,231,99,.22)}
+.screen{position:relative;width:380px;height:800px;border-radius:46px;overflow:hidden;background:var(--p900);isolation:isolate;font-family:var(--f-body);font-size:14px;line-height:20px;color:var(--text)}
+.app b,.overlay b,.notif b,.toast b{font-weight:var(--w-label)}
+
+@media (max-width:920px){
+  .stage{grid-template-columns:minmax(0,1fr);gap:36px;padding:16px 16px 40px;min-height:0}
+  .top{padding:14px 16px 0}
+  .device-col{order:-1}
+  .copy{max-width:560px;margin:0 auto}
+}
+
+/* ---------- Phone chrome ---------- */
+.statusbar{position:absolute;left:0;right:0;top:0;height:36px;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0 30px;font:600 14px/20px var(--f-body);pointer-events:none}
+.statusbar .cam{position:absolute;left:50%;top:12px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 2px #1A1A1C}
+.statusbar .si{display:flex;gap:6px;align-items:center}
+.gesture{position:absolute;left:50%;bottom:8px;width:120px;height:4px;margin-left:-60px;border-radius:2px;background:rgba(255,255,255,.55);z-index:35;pointer-events:none}
+
+/* ---------- App ---------- */
+.app{position:absolute;inset:0;padding-top:36px;display:flex;flex-direction:column;background:var(--p900)}
+.view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:8px 20px 32px}
+.view::-webkit-scrollbar{display:none}
+.view.enter{animation:vin .26s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dock{flex:none;display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.mut{color:var(--muted)}
+.leaf{color:var(--gold)}
+.ic{flex:none;display:block}
+.num{font-variant-numeric:tabular-nums}
+
+.hd{display:flex;align-items:center;gap:12px;min-height:56px;margin-bottom:6px}
+.h1{font:var(--w-title) 24px/26px var(--f-display);letter-spacing:-.01em}
+.sub{font-size:14px;line-height:20px;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibtn{flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--text);background:var(--p800);border:2px solid var(--line)}
+.ibtn:active{background:var(--p700)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--p800);border:2px solid var(--line);font-size:12px;line-height:16px;font-weight:var(--w-meta);color:var(--muted)}
+.pill .ic{color:var(--muted)}
+.sec-t{font:var(--w-label) 14px/20px var(--f-body);color:var(--muted);margin:28px 0 12px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 16px;border-radius:1000px;border:2px solid var(--line);background:var(--p800);color:var(--muted);font-weight:var(--w-meta);font-size:14px;line-height:20px;white-space:nowrap}
+.chip[aria-pressed=true]{font-weight:var(--w-label);background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.srch{display:flex;align-items:center;gap:8px;height:46px;margin-top:10px;padding:0 14px;border-radius:14px;background:var(--p800);border:2px solid var(--line2)}
+.srch input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:var(--w-meta) 14px/20px var(--f-body);outline:none}
+.srch input::placeholder{color:#7E7E85}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px;margin-top:22px}
+.tile{text-align:left;display:block;min-width:0}
+.thumb{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--p700)}
+.thumb svg{display:block;width:100%;height:100%}
+.bdg{position:absolute;bottom:6px;font:600 12px/16px var(--f-body);padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font-variant-numeric:tabular-nums}
+.bdg.l{left:6px}
+.bdg.r{right:6px}
+.ck{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:transparent}
+.grid.full .tile[aria-pressed=false]{opacity:.45}
+.tile[aria-pressed=true] .thumb{box-shadow:0 0 0 2px var(--accent)}
+.tile[aria-pressed=true] .ck{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tname{margin-top:10px;font-weight:var(--w-meta);font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmeta{font-size:12px;line-height:16px;color:var(--muted);margin-top:2px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px;font-size:14px;line-height:20px;display:flex;flex-direction:column;align-items:center;gap:10px}
+
+.selbar{margin:0 14px 10px;padding:10px 10px 10px 18px;border-radius:22px;background:var(--p700);border:2px solid var(--line2);display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.6);animation:rise .22s ease-out}
+.selbar b{display:block;font-size:16px;line-height:22px}
+.selbar span{font-size:12px;line-height:16px;color:var(--muted)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.nav{display:flex;padding:8px 14px 20px;background:var(--p900);border-top:2px solid var(--line)}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;color:var(--muted);font:var(--w-meta) 12px/16px var(--f-body)}
+.nav button[aria-current=page]{font-weight:var(--w-label);color:var(--accent)}
+
+.btn{height:50px;padding:0 22px;border-radius:16px;font:var(--w-label) 16px/22px var(--f-body);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.pri{background:var(--accent);color:var(--accent-ink);font-weight:var(--w-title)}
+.btn.pri:active{filter:brightness(.92)}
+.btn.pri:disabled{opacity:.35;cursor:not-allowed}
+.btn.sec{background:var(--p700);border:2px solid var(--line2)}
+.btn.sec:active{background:var(--p600)}
+.btn.txt{color:var(--muted);height:44px}
+.btn.wide{width:100%}
+
+.card{background:var(--p800);border:2px solid var(--line);border-radius:20px;padding:16px}
+.sumcard{display:flex;gap:14px;align-items:center;margin-top:8px}
+.sumcard .thumb{width:104px;flex:none}
+.sumcard b{display:block;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sumcard span{font-size:12px;color:var(--muted);line-height:18px}
+.stackth{position:relative;width:104px;height:66px;flex:none}
+.stackth .thumb{position:absolute;width:84px;border:2px solid var(--p800)}
+
+/* options */
+.d{font-size:12px;color:var(--muted);line-height:16px;display:block;margin-top:2px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:18px;background:var(--p700);border:2px solid transparent;margin-top:10px}
+.opt[aria-checked=true]{border-color:var(--accent)}
+.opt b{display:block;font-size:16px;line-height:22px}
+.opt .est{text-align:right;font-size:12px;line-height:16px;white-space:nowrap}
+.opt .est b{font-size:16px;line-height:22px;font-variant-numeric:tabular-nums}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--v,50%),var(--p600) var(--v,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--accent);border:4px solid var(--accent-ink);margin-top:-8px}
+input[type=range]::-moz-range-track{height:6px;border-radius:4px;background:var(--p600)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:4px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:4px solid var(--accent-ink)}
+.qrow{display:flex;align-items:center;gap:10px;margin-top:14px}
+.qm{display:flex;gap:4px}
+.qm i{width:22px;height:8px;border-radius:4px;background:var(--p600)}
+.qm i.on{background:var(--leaf)}
+.qm.q1 i.on{background:var(--rose)}
+.qm.q2 i.on{background:#F2C14E}
+.tip{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--p700);border:2px solid var(--line2);font-size:14px;line-height:20px;display:flex;gap:10px;align-items:center}
+.tip .ic{flex:none;color:var(--rose)}
+.tip .btn{height:34px;padding:0 12px;font-size:12px;line-height:16px;border-radius:12px}
+.sysdlg{position:absolute;left:28px;right:28px;top:50%;transform:translateY(-50%);background:#2B2930;border-radius:28px;padding:24px 24px 14px;font-family:Roboto,'Segoe UI',system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.6);animation:fade .2s}
+.sysdlg h3{margin:0 0 14px;font:400 20px/28px Roboto,'Segoe UI',system-ui,sans-serif;color:#E6E0E9}
+.sysdlg p{margin:0;font:400 14px/20px Roboto,'Segoe UI',system-ui,sans-serif;color:#CAC4D0}
+.sysdlg .b{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.sysdlg .b button{height:44px;padding:0 14px;border-radius:22px;color:#D0BCFF;font:500 14px/20px Roboto,'Segoe UI',system-ui,sans-serif}
+.sysdlg .b button:active{background:rgba(208,188,255,.12)}
+.hist .btn.rst{flex:none;height:40px;padding:0 14px;font-size:14px;line-height:20px;border-radius:12px}
+.pcard{margin-top:12px;background:var(--p800);border:2px solid var(--line);border-radius:18px;padding:0 12px}
+.pcard.open{padding-bottom:14px}
+.phd{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 0;color:var(--muted)}
+.phd b{display:block;font-size:16px;line-height:22px;color:var(--text)}
+.phd .ri{flex:none;width:40px;height:40px;border-radius:14px;background:var(--p700);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.phd > .ic{flex:none;transform:rotate(90deg);transition:transform .15s}
+.pcard.open .phd > .ic{transform:rotate(-90deg)}
+.phd:disabled{opacity:.5;cursor:not-allowed}
+.fbody{margin:16px 2px 0;font-size:14px;line-height:22px;color:var(--text);text-align:center;text-wrap:pretty}
+.fhd{display:flex;gap:14px;align-items:center}
+.fhd h3{margin:0 0 4px}
+.rcap{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.rcap b{font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcap span{flex:none;font-size:12px;line-height:16px;color:var(--muted)}
+.res-list button.rw{width:100%;text-align:left;color:inherit}
+.res-list .rw[aria-pressed=true] .thumb{outline:2px solid var(--accent);outline-offset:2px}
+.res-list .rw[aria-pressed=true] b{color:var(--accent)}
+.fails{margin-top:14px}
+.fails .fine{margin:0 0 12px}
+.row{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:2px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row b{display:block;font-size:14px;line-height:20px}
+.sw{flex:none;width:48px;height:30px;border-radius:16px;background:#3A3A3E;position:relative;transition:background .16s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .16s}
+.sw[aria-checked=true]{background:var(--accent)}
+.sw[aria-checked=true]::after{transform:translateX(18px);background:var(--accent-ink)}
+.fmts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.fmt{padding:12px 14px;border-radius:16px;background:var(--p700);border:2px solid transparent;text-align:left}
+.fmt[aria-checked=true]{border-color:var(--accent)}
+.fmt b{display:block;font:var(--w-label) 18px/26px var(--f-display)}
+.fmt span{font-size:12px;line-height:16px;color:var(--muted)}
+
+/* trim strip (Compress only) */
+.trim{margin-top:16px}
+.tkeep{font-size:14px;line-height:20px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tkeep b{color:var(--text)}
+.tbox{position:relative;height:56px;margin-top:12px}
+.tbox .frames{position:absolute;left:8px;right:8px;top:0;bottom:0;display:flex;border-radius:10px;overflow:hidden;background:var(--p700)}
+.tbox .fr{flex:1;min-width:0}
+.tbox .fr svg{width:100%;height:100%;display:block}
+.tbox .dim{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.72);pointer-events:none}
+.tbox .selbox{position:absolute;top:0;bottom:0;border-top:4px solid #5A5A60;border-bottom:4px solid #5A5A60;pointer-events:none}
+.trim.set .tbox .selbox{border-color:var(--accent)}
+.tbox input[type=range]{position:absolute;left:0;top:0;width:100%;height:56px;margin:0;pointer-events:none;background:none}
+.tbox input[type=range]::-webkit-slider-runnable-track{height:56px;background:transparent;border-radius:0}
+.tbox input[type=range]::-webkit-slider-thumb{pointer-events:auto;width:14px;height:56px;border-radius:6px;border:0;margin-top:0;background:linear-gradient(90deg,var(--accent) 4px,var(--accent-ink) 4px 10px,var(--accent) 10px)}
+.tbox input[type=range]::-moz-range-track{height:56px;background:transparent}
+.tbox input[type=range]::-moz-range-progress{background:transparent}
+.tbox input[type=range]::-moz-range-thumb{pointer-events:auto;width:14px;height:56px;border-radius:6px;border:0;background:linear-gradient(90deg,var(--accent) 4px,var(--accent-ink) 4px 10px,var(--accent) 10px)}
+.times{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:8px}
+
+.cta{display:flex;align-items:center;gap:12px;padding:14px 20px 26px;background:var(--p900);border-top:2px solid var(--line)}
+.cta b{display:block;font-size:16px;line-height:22px;font-variant-numeric:tabular-nums}
+.cta span{font-size:12px;line-height:16px;color:var(--muted)}
+
+.ringwrap{position:relative;width:250px;height:250px;margin:10px auto 0}
+.ringwrap svg.ring{position:absolute;inset:0}
+.mpos{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.pct{text-align:center;font:var(--w-title) 54px/54px var(--f-display);margin-top:6px;font-variant-numeric:tabular-nums}
+.pct small{font-size:24px;line-height:34px;color:var(--muted);margin-left:2px}
+.quip{text-align:center;color:var(--muted);font-weight:600;margin:8px 0 20px;min-height:20px}
+.stats{display:flex;padding:14px 4px}
+.stats>div{flex:1;text-align:center;border-right:2px solid var(--line)}
+.stats>div:last-child{border:0}
+.stats b{display:block;font-size:16px;line-height:22px;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;line-height:16px;color:var(--muted)}
+.items{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.items .it{display:flex;align-items:center;gap:10px;font-size:14px;line-height:20px;color:var(--muted)}
+.items .it .dot{width:18px;height:18px;border-radius:50%;border:2px solid #4A4A50;display:flex;align-items:center;justify-content:center;color:transparent;flex:none}
+.items .it.done{color:var(--text)}
+.items .it.done .dot{background:var(--leaf);border-color:var(--leaf);color:var(--accent-ink)}
+.items .it.now{color:var(--text)}
+.items .it.now .dot{border-color:var(--accent)}
+.pbtns{display:flex;flex-direction:column;gap:4px;margin-top:22px}
+.note{text-align:center;font-size:12px;line-height:16px;color:var(--muted);margin:8px 0 0}
+
+.hero{position:relative;text-align:center;padding-top:2px}
+.hero .big{font:800 34px/36px var(--f-display);letter-spacing:-.015em;margin-top:8px}
+.hero .sm{color:var(--muted);margin-top:8px;font-size:14px;line-height:20px}
+.confetti i{position:absolute;left:50%;top:56px;width:8px;height:8px;border-radius:2px;background:var(--c);opacity:0;animation:pop 1.1s ease-out forwards;animation-delay:var(--d)}
+@keyframes pop{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.res-list{display:flex;flex-direction:column;margin-top:16px}
+.res-list .rw{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid var(--line);font-size:14px;line-height:20px}
+.res-list .rw:last-child{border:0}
+.res-list .thumb{width:58px;flex:none;border-radius:10px}
+.res-list b{display:block;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.meta-chips .pill{height:30px}
+.hero .big{font-size:30px;line-height:42px}
+.rcmp{margin-top:18px}
+.rcmp .cmpcol{gap:8px}
+.rcmp .cmpcol .rvp{aspect-ratio:auto;height:128px;border-radius:16px}
+.rcmp .rvp .pvplay{width:44px;height:44px;margin:-22px 0 0 -22px}
+.rcmp .rvp .pvt{bottom:20px;left:12px}
+.rcmp .rvp .pvbar{left:12px;right:12px;bottom:10px}
+.rnote{display:flex;align-items:center;gap:10px;margin-top:12px;padding:6px 4px 6px 14px;border-radius:14px;background:var(--p800);border:2px solid var(--line);font-size:14px;line-height:18px;color:var(--muted)}
+.rnote > .ic{flex:none}
+.rnote .btn.txt{flex:none;height:44px;padding:0 12px;color:var(--text);font-size:14px;line-height:20px;gap:6px}
+.rmore{margin-top:22px}
+.rbar .btn{flex:1;min-width:0}
+.rbar .btn.pri{flex:1.6}
+.did .row{padding:14px 0}
+.did .v{font-weight:var(--w-label);font-size:14px;line-height:20px}
+
+.jarcard{display:flex;align-items:center;gap:16px;margin-top:8px;padding:18px;border-radius:24px;background:linear-gradient(140deg,#1D1D1F,#131314);border:2px solid var(--line2)}
+.jarcard .big{font:800 34px/34px var(--f-display);color:var(--gold);font-variant-numeric:tabular-nums}
+.jarcard .mut{font-size:14px;margin-top:8px;line-height:22px}
+.jar .rz{animation:drop .5s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-70px)}to{opacity:1;transform:none}}
+.hist .rw{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:2px solid var(--line)}
+.hist .rw:last-child{border:0}
+.hist .thumb{width:70px;flex:none;border-radius:12px}
+.hist b{display:block;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .dd{font-size:12px;line-height:16px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px;display:block}
+.hist .tag{font-size:12px;line-height:16px;font-weight:var(--w-label);color:var(--gold);white-space:nowrap}
+.trust{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;background:var(--p800);border:2px solid var(--line);margin-top:8px}
+.trust b{display:block;margin-bottom:4px}
+.trust span{font-size:14px;color:var(--muted);line-height:20px}
+.trust .ic{color:var(--text);margin-top:2px}
+.grp{background:var(--p800);border:2px solid var(--line);border-radius:20px;padding:2px 16px}
+.chips.s{margin-top:12px}
+
+.splash{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding-bottom:40px;background:radial-gradient(260px 260px at 50% 42%,rgba(180,231,99,.14),transparent 70%)}
+.splash .wm{font:800 46px/46px var(--f-display);letter-spacing:-.02em;margin-top:12px}
+.splash .tg{color:var(--muted);font-weight:600;max-width:230px;line-height:20px;margin-top:4px}
+
+
+.overlay{position:absolute;inset:0;z-index:40;display:none}
+.overlay.on{display:block}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.66);animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--p800);border-radius:28px 28px 0 0;padding:10px 20px 34px;border-top:2px solid var(--line2);animation:sheet .26s ease-out}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:#4A4A50;margin:0 auto 16px}
+.sheet h3{margin:0 0 6px;font:var(--w-title) 20px/28px var(--f-display)}
+.sheet .opt{margin-top:10px}
+.shares{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;margin-top:16px}
+.shares button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:600;color:var(--muted)}
+.shares i{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:var(--w-title) 20px/28px var(--f-display);font-style:normal;color:#fff}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;z-index:45;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:16px;background:#F3F3F1;color:#141415;font-weight:var(--w-meta);font-size:14px;line-height:20px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:none;pointer-events:auto}
+.toast button{font-weight:var(--w-label);color:#2D4A00;text-decoration:underline}
+
+
+/* ---------- Version 1: preview + rows + sheets ---------- */
+.pv{position:relative;display:block;width:100%;height:212px;border-radius:20px;overflow:hidden;background:var(--p700);margin-top:8px;cursor:pointer;user-select:none}
+.pv .pvimg{position:absolute;inset:0;overflow:hidden}
+.pv .pvimg svg{width:100%;height:100%;display:block;transform:scale(1.12);transition:transform .1s linear}
+.pv .pvplay{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.7);color:#fff;display:flex;align-items:center;justify-content:center;padding-left:4px;transition:opacity .15s}
+.pv.playing .pvplay{opacity:0}
+.pv .pvbar{position:absolute;left:14px;right:14px;bottom:12px;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+.pv .pvbar i{display:block;height:100%;border-radius:2px;background:var(--accent);width:0}
+.pv .pvt{position:absolute;left:14px;bottom:22px;font:600 12px/16px var(--f-body);padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.72);font-variant-numeric:tabular-nums}
+.pv .pvbadge{position:absolute;right:12px;top:12px;font:600 12px/16px var(--f-body);padding:4px 10px;border-radius:8px;background:var(--accent);color:var(--accent-ink)}
+.estv{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 18px 12px 14px;border-radius:20px;background:var(--p800);border:2px solid var(--line)}
+.estv b{display:block;font-weight:var(--w-title);font-size:18px;line-height:26px;margin-top:2px}
+.rows{margin-top:16px;background:var(--p800);border:2px solid var(--line);border-radius:22px;padding:0 6px}
+.rrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 10px;border-bottom:2px solid var(--line);color:var(--muted)}
+.rrow:last-child{border-bottom:0}
+.rrow .ri{flex:none;width:40px;height:40px;border-radius:14px;background:var(--p700);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.rrow.on .ri{background:var(--accent);color:var(--accent-ink)}
+.rrow b{display:block;font-size:16px;line-height:22px;color:var(--text)}
+.rrow .val{font-weight:var(--w-label);font-size:14px;line-height:20px;text-align:right;color:var(--text);max-width:130px}
+.rrow .val.dim{color:var(--muted);font-weight:var(--w-meta)}
+.rrow.dis{opacity:.45;cursor:not-allowed}
+.ri2{flex:none;width:46px;height:46px;border-radius:14px;background:var(--p600);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.sheet.tall{max-height:90%;overflow-y:auto;scrollbar-width:none}
+.sheet.tall::-webkit-scrollbar{display:none}
+.sheet.noanim{animation:none}
+.sheet .btns{display:flex;gap:10px;margin-top:20px}
+.sheet .btns .btn{flex:1}
+.sheet .fmts{margin-top:12px}
+.tcap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+.trim.off{opacity:.4;pointer-events:none}
+.tbox .ph{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px rgba(0,0,0,.45);pointer-events:none;left:8px}
+.rrow[aria-expanded=true]>svg:last-child{transform:rotate(90deg)}
+.rrow>svg:last-child{transition:transform .18s}
+.morebox{padding:0 12px 14px;border-top:2px solid var(--line)}
+.sheet .opt .est{margin-left:auto}
+
+
+/* result: stacked original / compressed videos */
+.rvp{position:relative;display:block;width:100%;height:212px;border-radius:20px;overflow:hidden;background:var(--p700);margin-top:8px;cursor:pointer;user-select:none}
+.rvp .pvimg{position:absolute;inset:0;overflow:hidden}
+.rvp .pvimg svg{width:100%;height:100%;display:block;transform:scale(1.12);transition:transform .1s linear}
+.rvp .pvplay{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.7);color:#fff;display:flex;align-items:center;justify-content:center;padding-left:4px;transition:opacity .15s}
+.rvp.playing .pvplay{opacity:0}
+.rvp .pvbar{position:absolute;left:14px;right:14px;bottom:12px;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+.rvp .pvbar i{display:block;height:100%;border-radius:2px;background:var(--accent);width:0}
+.rvp .pvt{position:absolute;left:14px;bottom:22px;font:600 12px/16px var(--f-body);padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.72);font-variant-numeric:tabular-nums}
+.rvp .pvbadge{position:absolute;right:12px;top:12px;font:600 12px/16px var(--f-body);padding:4px 10px;border-radius:8px;background:var(--accent);color:var(--accent-ink)}
+.rvp .pvbadge{left:12px;right:auto}
+.rvp .pvbadge.o{background:rgba(0,0,0,.74);color:#fff}
+.rvp.c .pvimg svg{filter:blur(2px) saturate(.92) contrast(.96)}
+.cmpcol{display:flex;flex-direction:column;gap:12px}
+.cmpcol .rvp{margin-top:0;aspect-ratio:16/9}
+.chk{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;margin-top:18px;padding:4px 6px}
+.chk .box{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid #5A5A60;display:flex;align-items:center;justify-content:center;color:transparent;margin-top:2px}
+.chk[aria-checked=true] .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chk b{display:block;font-size:14px;line-height:20px}
+
+
+/* Version 2: combine two clips */
+.chk.cmb{background:var(--p800);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:8px;margin-bottom:6px}
+.chk.cmb.on{border-color:var(--accent)}
+.chk.cmb.dis{opacity:.45;pointer-events:none}
+.cvp{margin-top:10px}
+.clipc{background:var(--p800);border:2px solid var(--line);border-radius:18px;padding:14px 14px 10px;margin-top:10px}
+.clipc .clh{display:flex;align-items:center;gap:12px}
+.clipc .clh b{display:block;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clipc .clh .grow{min-width:0}
+.clipc .cn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:var(--w-title) 14px/20px var(--f-body);display:flex;align-items:center;justify-content:center}
+.swp{display:flex;align-items:center;gap:8px;margin:10px auto 0}
+.swp svg{transform:rotate(90deg)}
+
+/* Set size sheet (both versions) */
+.opt .grow .d{display:block;margin-top:2px}
+.qin{width:100%;height:50px;border-radius:14px;background:var(--p700);border:2px solid var(--line2);color:var(--text);padding:0 14px;font:var(--w-meta) 18px/26px var(--f-body)}
+.qin:focus{border-color:var(--accent);outline:0}
+.sheet .qsec{font:var(--w-label) 14px/20px var(--f-body);color:var(--muted);margin:22px 0 10px}
+.sheet .qsec label{color:inherit}
+.fits{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fit{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:2px;min-height:60px;padding:10px 14px;border-radius:16px;background:var(--p700);border:2px solid transparent;text-align:left}
+.fit[aria-checked=true]{border-color:var(--accent)}
+.fit b{font-size:16px;line-height:22px}
+.fit .num{font-size:16px;line-height:22px;font-weight:var(--w-label);font-variant-numeric:tabular-nums}
+.fit .fq{grid-column:1/-1;font-size:12px;line-height:16px;color:var(--muted)}
+.fit .fq.soft{color:var(--rose)}
+.qex{display:flex;gap:10px;align-items:center}
+.qsel{position:relative}
+.qsel select{appearance:none;-webkit-appearance:none;width:100%;height:50px;border-radius:14px;background:var(--p700);border:2px solid var(--line2);color:var(--text);padding:0 44px 0 14px;font:var(--w-meta) 16px/22px var(--f-body);font-variant-numeric:tabular-nums;cursor:pointer}
+.qsel select:focus{border-color:var(--accent);outline:0}
+.qsel select option{background:var(--p700);color:var(--text)}
+.qsel .ic{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(90deg);color:var(--muted);pointer-events:none}
+.rsz{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
+.rsz-f{flex:1;min-width:0}
+.rsz-f label{display:block;font-size:12px;line-height:16px;color:var(--muted);margin:0 0 6px 2px}
+.rsz .x{padding-bottom:16px;color:var(--muted)}
+.qinw{position:relative;flex:1}
+.qinw .qin{padding-right:46px;font-variant-numeric:tabular-nums}
+.qinw span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:var(--w-meta);font-size:14px;line-height:20px;pointer-events:none}
+.qex.on .qin{border-color:var(--accent)}
+.qex .btn{flex:none;height:50px;min-width:76px}
+#qfHint .qrow{margin-top:12px}
+.qoff{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:22px;padding:14px 2px 2px;border-top:2px solid var(--line);color:var(--text)}
+.qoff > .ic{flex:none;color:var(--muted)}
+.qoff b{display:block;font-size:16px;line-height:22px}
+.qoff[aria-checked=true] b{color:var(--accent)}
+
+/* ---------- Mascot ---------- */
+.mascot{display:inline-block;line-height:0;flex:none}
+.mascot svg{display:block;overflow:visible}
+.mascot.bob svg{animation:bob 3.4s ease-in-out infinite}
+.mascot.squish svg{animation:squish .5s ease-out}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes squish{0%{transform:scale(1,1)}30%{transform:scale(1.16,.82)}60%{transform:scale(.94,1.08)}100%{transform:scale(1,1)}}
+.mascot .eyes{animation:blink 5s infinite;transform-origin:100px 112px}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.mascot svg{transform-origin:50% 92%}
+
+
+/* Compression opens inline, one section at a time */
+.cmpbox{padding-top:12px}
+.cmpbox .opt:first-of-type{margin-top:0}
+.csec{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 2px;border-top:2px solid var(--line);color:var(--muted)}
+.csec b{display:block;font-size:16px;line-height:22px;color:var(--text)}
+.csec .cval{display:inline-flex;align-items:center;gap:4px;font-weight:var(--w-label);font-size:14px;line-height:20px;color:var(--text);text-align:right;max-width:140px}
+.csec .cval.dim{color:var(--muted);font-weight:var(--w-meta)}
+.csec.on .cval{color:var(--accent)}
+.csec>svg:last-child{flex:none;transition:transform .18s}
+.csec[aria-expanded=true]>svg:last-child{transform:rotate(90deg)}
+.cbody{padding:0 0 14px}
+.cbody .opt:first-child{margin-top:0}
+.coff .ri2{width:40px;height:40px;border-radius:12px}
+.coff[aria-checked=true] b{color:var(--accent)}
+.cbody .fit{grid-template-columns:1fr;row-gap:2px;min-height:0}
+.cbody .fit .fq{grid-column:auto}
+.cbody .fit .num{color:var(--muted);font-weight:var(--w-meta);font-size:14px;line-height:20px}
+.cbody .qex{margin-top:2px}
+.cbody .rsz{margin-top:12px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* Thumbnail sizes from the design system */
+.grid .thumb{aspect-ratio:auto;height:102px}.sumcard .thumb{aspect-ratio:auto;height:66px}.stackth .thumb{aspect-ratio:auto;height:52px}.res-list .thumb{aspect-ratio:auto;height:36px}.hist .thumb{aspect-ratio:auto;height:44px}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span id="brandM"></span>Video Compressor</div><label class="ver" for="ver">Design version<select id="ver"><option value="1">Version 1 · One video</option><option value="2">Version 2 · Combine two clips</option></select></label></header>
+<main class="stage">
+  <section class="copy" id="mainCopy">
+    <h1>Squeeze the size. Keep the sweetness.</h1>
+    <p class="lede">Video Compressor makes your videos smaller on your phone. In the same step, it can change the format or take the sound out. It works offline, and a long job keeps running when you leave the app.</p>
+    <ul class="feats">
+      <li><span class="fi" id="fi1"></span><div><b>Compress</b><span>Pick a quality, or type the size you need, like 16 MB. You can also compress just one part of a video.</span></div></li>
+      <li><span class="fi" id="fi2"></span><div><b>Change the format</b><span>MP4, MKV, MOV and more, on the same screen. On its own, it takes seconds.</span></div></li>
+      <li><span class="fi" id="fi3"></span><div><b>Remove the sound</b><span>One switch takes out all the audio. The picture stays exactly as it was.</span></div></li>
+    </ul>
+    <div class="try">
+      <h2>Try it in the phone</h2>
+      <ol id="tryList">
+        <li><span>In Videos, tap one clip, then <b>Next</b>. A preview sits at the top.</span></li>
+        <li><span>Tap <b>Compress only a part</b>, drag the handles, then press play.</span></li>
+        <li><span>Tap <b>Compression</b>, pick <b>WhatsApp</b> under Fit an app, then tap <b>Compress</b>.</span></li>
+      </ol>
+    </div>
+    <div class="try fails">
+      <h2>Try what can go wrong</h2>
+      <p class="fine">Pick what happens on the next job. It goes back to normal after one run.</p>
+      <label class="ver" for="failSel">Next job<select id="failSel"><option value="none">Works</option><option value="miss">Misses the size (size targets only)</option><option value="space">Not enough space</option><option value="fail">Stops halfway</option></select></label>
+    </div>
+    <div class="acts">
+      <button class="rbtn" id="restart" type="button">Restart demo</button>
+      <p class="fine">Prototype. The videos are sample clips drawn for this demo. Nothing is read, uploaded or saved.</p>
+    </div>
+  </section>
+
+  <section class="device-col" aria-label="Video Compressor app prototype">
+    <div class="device-wrap" id="deviceWrap">
+      <div class="device" id="device">
+        <div class="bezel">
+          <div class="screen" id="screen">
+            <div class="statusbar" aria-hidden="true">
+              <span>9:41</span><span class="cam"></span>
+              <span class="si">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.4" y="5.5" width="3" height="6.5" rx="1"/><rect x="8.8" y="3" width="3" height="9" rx="1"/><rect x="13" y="0" width="3" height="12" rx="1" opacity=".4"/></svg>
+                <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="18" height="10" rx="3"/><rect x="3" y="3" width="11" height="6" rx="1.5" fill="currentColor" stroke="none"/><path d="M20.5 4.5v3" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+            <div class="app" id="app">
+              <div class="view" id="view"></div>
+              <div class="dock" id="dock"></div>
+            </div>
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+            <div class="overlay" id="overlay"></div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= Helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hexRGB(a), B = hexRGB(b); return '#' + A.map((x, i) => Math.round(lerp(x, B[i], t)).toString(16).padStart(2, '0')).join(''); };
+const fmtMB = (mb) => mb >= 1000 ? (mb / 1000).toFixed(2) + ' GB' : mb >= 100 ? Math.round(mb) + ' MB' : mb.toFixed(1) + ' MB';
+const fmtDur = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; const p = (n) => String(n).padStart(2, '0'); return h ? h + ':' + p(m) + ':' + p(x) : m + ':' + p(x); };
+const fmtLeft = (sec) => sec < 45 ? 'Under 1 min' : Math.max(1, Math.round(sec / 60)) + ' min';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const resName = (v) => { const s = Math.min(v.w, v.h); return s >= 2000 ? '4K' : s >= 1400 ? '1440p' : s >= 1000 ? '1080p' : '720p'; };
+
+const ICON = {
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+  sort: '<path d="M4 7h16M7 12h10M10 17h4"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
+  jar: '<path d="M8 3.5h8M7 7h10v12a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19z"/><path d="M7 11h10"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+  volOff: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+  swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  compress: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  chev: '<path d="M9 5l7 7-7 7"/>',
+  undo: '<path d="M9 8L4 13l5 5"/><path d="M4 13h10a5 5 0 0 0 0-10h-2"/>',
+  swapH: '<path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/>',
+  star: '<path d="M12 4l2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7z"/>',
+  bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>',
+  play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
+  trash: '<path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 12.2a1.6 1.6 0 0 0 1.6 1.5h5.8a1.6 1.6 0 0 0 1.6-1.5L17.5 7"/><path d="M10 11v6M14 11v6"/>',
+  trim: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>'
+};
+const ic = (n, s = 20, w = 2) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ================= Mascot: a green grape that dries into a golden raisin ================= */
+const FC = '#1D1507';
+const EYES_OPEN = `<g class="eyes"><circle cx="76" cy="112" r="13" fill="#fff"/><circle cx="124" cy="112" r="13" fill="#fff"/><circle cx="79" cy="114" r="7" fill="${FC}"/><circle cx="121" cy="114" r="7" fill="${FC}"/><circle cx="81.5" cy="111" r="2.5" fill="#fff"/><circle cx="123.5" cy="111" r="2.5" fill="#fff"/></g>`;
+const BLUSH = '<ellipse cx="57" cy="134" rx="9" ry="5.5" fill="#FF8FA3" opacity=".45"/><ellipse cx="143" cy="134" rx="9" ry="5.5" fill="#FF8FA3" opacity=".45"/>';
+const FACES = {
+  happy: EYES_OPEN + BLUSH + `<path d="M86 138 Q100 153 114 138" stroke="${FC}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
+  open: EYES_OPEN + BLUSH + '<path d="M85 135 Q100 168 115 135Z" fill="#2A0F0A"/><ellipse cx="100" cy="151" rx="8.5" ry="5" fill="#FF8FA3"/>',
+  effort: `<path d="M62 101 L88 112 L62 123 M138 101 L112 112 L138 123" stroke="${FC}" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` + BLUSH + `<path d="M86 144 Q93 135 100 144 T114 144" stroke="${FC}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M152 66 Q161 79 152 88 Q143 79 152 66Z" fill="#7FD6FF" opacity=".92"/>`,
+  shh: `<path d="M62 118 Q76 100 90 118 M110 118 Q124 100 138 118" stroke="${FC}" stroke-width="5.5" fill="none" stroke-linecap="round"/>` + BLUSH + `<path d="M82 142 H118" stroke="${FC}" stroke-width="5" stroke-linecap="round"/>`,
+  sleepy: `<path d="M62 110 Q76 124 90 110 M110 110 Q124 124 138 110" stroke="${FC}" stroke-width="5.5" fill="none" stroke-linecap="round"/>` + BLUSH + `<ellipse cx="100" cy="144" rx="5" ry="6" fill="#2A0F0A"/><text x="150" y="58" fill="#F3F3F1" font-size="22" font-weight="800" font-family="sans-serif">z</text>`,
+  wink: `<g class="eyes"><circle cx="76" cy="112" r="13" fill="#fff"/><circle cx="79" cy="114" r="7" fill="${FC}"/><circle cx="81.5" cy="111" r="2.5" fill="#fff"/></g><path d="M110 116 Q124 100 138 116" stroke="${FC}" stroke-width="5.5" fill="none" stroke-linecap="round"/>` + BLUSH + `<path d="M86 138 Q100 153 114 138" stroke="${FC}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+};
+const WRINKLES = ['M40 70 Q100 52 160 70', 'M30 88 Q100 68 170 88', 'M28 106 Q42 98 56 104', 'M144 104 Q158 98 172 106', 'M30 128 Q44 120 58 126', 'M142 126 Q156 120 170 128', 'M34 148 Q100 160 166 148', 'M46 164 Q100 176 154 164', 'M84 50 Q100 58 118 50', 'M60 84 Q70 78 80 84', 'M122 84 Q132 78 142 84'];
+function bodyPath(p) {
+  const N = 28, cx = 100, cy = 108, rx = 74, ry = 74, pts = [];
+  for (let i = 0; i < N; i++) {
+    const a = i / N * Math.PI * 2;
+    const w = 1 + p * (0.008 * Math.sin(3 * a + .6) + 0.012 * Math.sin(7 * a + 1.7) + 0.01 * Math.sin(11 * a + .3));
+    pts.push([cx + rx * w * Math.cos(a), cy + ry * w * Math.sin(a)]);
+  }
+  const f = (n) => n.toFixed(1);
+  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+  for (let i = 0; i < N; i++) {
+    const p0 = pts[(i - 1 + N) % N], p1 = pts[i], p2 = pts[(i + 1) % N], p3 = pts[(i + 2) % N];
+    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d + 'Z';
+}
+const mc = (p) => ({
+  c1: mix('#CBEE86', '#FFD95E', p), c2: mix('#5BA03A', '#E8A218', p), st: mix('#4A8A30', '#BC7B0C', p),
+  arm: mix('#4F9633', '#EBA81C', p), foot: mix('#2F5A1C', '#B8780E', p), leaf: mix('#7FCB4B', '#8FC24A', p), stem: mix('#6F5A2A', '#9A7420', p)
+});
+let MID = 0;
+function mascot({ face = 'happy', p = 0, size = 120, arms = 'down', bob = true, scale = 1, cls = '', oy = 186, shadow = true } = {}) {
+  const id = 'm' + (++MID), c = mc(p);
+  const armsSVG = arms === 'up'
+    ? `<ellipse data-r="arm" cx="26" cy="84" rx="9" ry="16" transform="rotate(-38 26 84)" fill="${c.arm}"/><ellipse data-r="arm" cx="174" cy="84" rx="9" ry="16" transform="rotate(38 174 84)" fill="${c.arm}"/>`
+    : `<ellipse data-r="arm" cx="24" cy="130" rx="9" ry="16" transform="rotate(-16 24 130)" fill="${c.arm}"/><ellipse data-r="arm" cx="176" cy="130" rx="9" ry="16" transform="rotate(16 176 130)" fill="${c.arm}"/>`;
+  const wr = WRINKLES.map((d) => `<path d="${d}" stroke="#A86400" stroke-opacity=".42" stroke-width="1.9"/><path d="${d}" transform="translate(1.2 2.2)" stroke="#FFF3C4" stroke-opacity=".5" stroke-width="1.3"/>`).join('');
+  return `<span class="mascot${bob ? ' bob' : ''} ${cls}" style="width:${size}px;height:${size}px" data-m="1"><svg viewBox="0 0 200 200" width="${size}" height="${size}" aria-hidden="true" focusable="false">
+<defs><radialGradient id="${id}g" cx=".34" cy=".28" r=".9"><stop data-r="s0" offset="0" stop-color="${c.c1}"/><stop data-r="s1" offset="1" stop-color="${c.c2}"/></radialGradient></defs>
+${shadow ? '<ellipse cx="100" cy="191" rx="50" ry="6" fill="#000" opacity=".4"/>' : ''}
+<g data-r="sc" transform="translate(100 ${oy}) scale(${scale}) translate(-100 -${oy})">
+<ellipse data-r="foot" cx="78" cy="182" rx="15" ry="8" fill="${c.foot}"/><ellipse data-r="foot" cx="122" cy="182" rx="15" ry="8" fill="${c.foot}"/>
+${armsSVG}
+<path data-r="stem" d="M100 38 C100 26 104 16 112 8" stroke="${c.stem}" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path data-r="stem" d="M101 32 C88 24 76 30 80 39 C83 45 91 41 88 35" stroke="${c.stem}" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path data-r="leaf" d="M108 16 C120 -2 146 2 152 22 C134 33 114 30 108 16Z" fill="${c.leaf}"/>
+<path d="M112 18 C124 14 138 14 148 20" stroke="#000" stroke-opacity=".2" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path data-r="body" d="${bodyPath(p)}" fill="url(#${id}g)" stroke="${c.st}" stroke-width="2"/>
+<g data-r="wr" opacity="${(p * .95).toFixed(2)}" fill="none" stroke-linecap="round">${wr}</g>
+<ellipse data-r="hl" cx="64" cy="64" rx="19" ry="10" transform="rotate(-30 64 64)" fill="#fff" opacity="${(.5 - .2 * p).toFixed(2)}"/>
+<circle data-r="hl2" cx="86" cy="50" r="3.2" fill="#fff" opacity="${(.5 - .4 * p).toFixed(2)}"/>
+<g data-r="face">${FACES[face]}</g>
+</g></svg></span>`;
+}
+function setMascot(root, p, scale, oy = 186) {
+  if (!root) return;
+  const q = (r) => root.querySelector(`[data-r="${r}"]`), all = (r) => root.querySelectorAll(`[data-r="${r}"]`), c = mc(p);
+  q('s0').setAttribute('stop-color', c.c1); q('s1').setAttribute('stop-color', c.c2);
+  const b = q('body'); b.setAttribute('stroke', c.st); b.setAttribute('d', bodyPath(p));
+  q('wr').setAttribute('opacity', (p * .95).toFixed(2));
+  q('hl').setAttribute('opacity', (.5 - .2 * p).toFixed(2)); q('hl2').setAttribute('opacity', (.5 - .4 * p).toFixed(2));
+  all('arm').forEach((a) => a.setAttribute('fill', c.arm)); all('foot').forEach((a) => a.setAttribute('fill', c.foot));
+  q('leaf').setAttribute('fill', c.leaf); all('stem').forEach((a) => a.setAttribute('stroke', c.stem));
+  q('sc').setAttribute('transform', `translate(100 ${oy}) scale(${scale.toFixed(3)}) translate(-100 -${oy})`);
+}
+function setFace(root, face) { const g = root && root.querySelector('[data-r="face"]'); if (g) g.innerHTML = FACES[face]; }
+
+/* ================= Sample videos and art ================= */
+const SCENES = {
+  beach: '<defs><linearGradient id="sc-beach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27406e"/><stop offset=".55" stop-color="#e2587a"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs><rect width="160" height="100" fill="url(#sc-beach)"/><circle cx="108" cy="58" r="15" fill="#ffe6a8"/><rect y="62" width="160" height="22" fill="#23386a" opacity=".85"/><path d="M0 84 Q40 74 80 84 T160 82 V100 H0Z" fill="#f2c27b"/><path d="M0 70h160" stroke="#ffd7a0" stroke-opacity=".5"/>',
+  lecture: '<rect width="160" height="100" fill="#1c2433"/><rect x="14" y="12" width="132" height="54" rx="4" fill="#e8eef2"/><path d="M24 26h70M24 38h96M24 50h54" stroke="#6b7a8c" stroke-width="3" stroke-linecap="round"/><circle cx="118" cy="76" r="7" fill="#8a97a8"/><path d="M104 100 Q104 84 118 84 Q132 84 132 100Z" fill="#8a97a8"/><rect y="92" width="160" height="8" fill="#10151f"/>',
+  screen: '<defs><linearGradient id="sc-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d6cdf"/><stop offset="1" stop-color="#0f2250"/></linearGradient></defs><rect width="160" height="100" fill="url(#sc-screen)"/><rect x="52" y="8" width="56" height="84" rx="9" fill="#0b0f18" stroke="#8fb6ff" stroke-width="2"/><rect x="58" y="20" width="44" height="10" rx="3" fill="#b4e763"/><rect x="58" y="36" width="44" height="7" rx="3" fill="#26324d"/><rect x="58" y="47" width="30" height="7" rx="3" fill="#26324d"/><rect x="58" y="62" width="44" height="22" rx="5" fill="#1b2538"/>',
+  party: '<rect width="160" height="100" fill="#1f2a36"/><circle cx="20" cy="22" r="3" fill="#ff7b8a"/><circle cx="46" cy="12" r="3" fill="#f6b445"/><circle cx="118" cy="16" r="3" fill="#9cdb5c"/><circle cx="142" cy="34" r="3" fill="#7fd6ff"/><circle cx="30" cy="50" r="2.5" fill="#f6b445"/><circle cx="132" cy="58" r="2.5" fill="#ff7b8a"/><rect x="54" y="58" width="52" height="30" rx="5" fill="#f6c1d4"/><path d="M54 66 Q64 76 74 66 T94 66 T106 66 V62 H54Z" fill="#fff4f8"/><rect x="78" y="44" width="4" height="14" fill="#ffe27a"/><ellipse cx="80" cy="40" rx="3.5" ry="5.5" fill="#ff9d3d"/><rect y="88" width="160" height="12" fill="#141b24"/>',
+  city: '<defs><linearGradient id="sc-city" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1226"/><stop offset="1" stop-color="#21425f"/></linearGradient></defs><rect width="160" height="100" fill="url(#sc-city)"/><circle cx="130" cy="20" r="9" fill="#fff4cf"/><rect x="8" y="46" width="26" height="54" fill="#101a2e"/><rect x="38" y="30" width="30" height="70" fill="#15233b"/><rect x="72" y="52" width="24" height="48" fill="#101a2e"/><rect x="100" y="38" width="28" height="62" fill="#15233b"/><rect x="132" y="56" width="22" height="44" fill="#101a2e"/><g fill="#ffd27a"><rect x="14" y="54" width="4" height="5"/><rect x="24" y="66" width="4" height="5"/><rect x="45" y="40" width="4" height="5"/><rect x="55" y="58" width="4" height="5"/><rect x="45" y="74" width="4" height="5"/><rect x="80" y="62" width="4" height="5"/><rect x="108" y="48" width="4" height="5"/><rect x="118" y="68" width="4" height="5"/><rect x="140" y="66" width="4" height="5"/></g>',
+  puppy: '<rect width="160" height="100" fill="#a6d3ff"/><rect y="66" width="160" height="34" fill="#5fae4e"/><ellipse cx="78" cy="68" rx="24" ry="14" fill="#b9803f"/><circle cx="102" cy="54" r="11" fill="#c8924d"/><path d="M96 46 Q92 36 100 38Z M110 46 Q116 38 108 38Z" fill="#8a5a2a"/><circle cx="105" cy="52" r="1.8" fill="#1a0f22"/><circle cx="110" cy="58" r="2.4" fill="#1a0f22"/><rect x="60" y="78" width="6" height="12" rx="3" fill="#a06a30"/><rect x="88" y="78" width="6" height="12" rx="3" fill="#a06a30"/><circle cx="30" cy="80" r="8" fill="#ee4b4b"/>',
+  road: '<defs><linearGradient id="sc-road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d6c"/><stop offset=".6" stop-color="#ffcf8a"/><stop offset="1" stop-color="#8a6a50"/></linearGradient></defs><rect width="160" height="100" fill="url(#sc-road)"/><path d="M0 62 L36 32 L62 56 L92 24 L130 58 L160 40 V100 H0Z" fill="#6a4f3c"/><path d="M0 70 L40 52 L80 66 L120 50 L160 66 V100 H0Z" fill="#43332a"/><path d="M64 100 L76 58 H84 L96 100Z" fill="#2a2a2e"/><path d="M80 100 V92 M80 84 V78 M80 72 V68" stroke="#ffe9a8" stroke-width="2.5"/>',
+  food: '<rect width="160" height="100" fill="#3a2418"/><circle cx="80" cy="52" r="34" fill="#f1e8da"/><circle cx="80" cy="52" r="25" fill="#e8d9bc"/><path d="M62 52 Q80 34 98 52 Q80 66 66 56 M68 46 Q84 38 92 50" stroke="#e3a63d" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="86" cy="50" r="6" fill="#e0453a"/><circle cx="72" cy="58" r="5" fill="#e0453a"/><path d="M92 40 Q100 34 104 42 Q96 46 92 40Z" fill="#5fae4e"/>'
+};
+const thumbSVG = (scene) => `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENES[scene]}</svg>`;
+
+const VIDEOS = [
+  { id: 'v1', name: 'Beach_Sunset.mp4', dur: 192, w: 3840, h: 2160, fps: 60, mb: 1840, date: 'Today', album: 'Camera', scene: 'beach', fmt: 'MP4' },
+  { id: 'v2', name: 'Lecture_Week_4.mp4', dur: 3120, w: 1920, h: 1080, fps: 30, mb: 2140, date: 'Yesterday', album: 'Downloads', scene: 'lecture', fmt: 'MP4' },
+  { id: 'v3', name: 'Screen_Recording_1108.mp4', dur: 340, w: 1080, h: 2400, fps: 60, mb: 612, date: 'Nov 8', album: 'Screen recordings', scene: 'screen', fmt: 'MP4' },
+  { id: 'v4', name: 'Birthday_Party.mp4', dur: 86, w: 1920, h: 1080, fps: 30, mb: 286, date: 'Nov 6', album: 'Camera', scene: 'party', fmt: 'MP4' },
+  { id: 'v5', name: 'City_Night_Walk.mov', dur: 48, w: 3840, h: 2160, fps: 30, mb: 318, date: 'Nov 3', album: 'Camera', scene: 'city', fmt: 'MOV' },
+  { id: 'v6', name: 'Puppy_Zoomies.mp4', dur: 37, w: 1920, h: 1080, fps: 60, mb: 164, date: 'Oct 29', album: 'Camera', scene: 'puppy', fmt: 'MP4' },
+  { id: 'v7', name: 'Road_Trip_Dashcam.mp4', dur: 1210, w: 2560, h: 1440, fps: 30, mb: 1320, date: 'Oct 21', album: 'Dashcam', scene: 'road', fmt: 'MP4' },
+  { id: 'v8', name: 'Pasta_Recipe.mp4', dur: 214, w: 1920, h: 1080, fps: 30, mb: 402, date: 'Oct 14', album: 'Camera', scene: 'food', fmt: 'MP4' }
+];
+const vid = (id) => VIDEOS.find((v) => v.id === id);
+const ALBUMS = ['All', 'Camera', 'Screen recordings', 'Downloads', 'Dashcam'];
+
+/* ================= Size model (prototype estimates) ================= */
+const QF = { light: .55, balanced: .32, smallest: .14 };
+const CODEC = { h264: { k: 1, eff: 1, speed: 1, label: 'H.264', d: 'Plays everywhere' }, h265: { k: .7, eff: 1.6, speed: .8, label: 'H.265', d: 'Smaller files' }, av1: { k: .6, eff: 2, speed: .6, label: 'AV1', d: 'Smallest, newer phones' } };
+const RES = { orig: null, '1080': 1080, '720': 720, '480': 480, '360': 360, '240': 240 };
+const resTarget = (o) => o.res === 'custom' ? (Math.min(o.cw || 0, o.ch || 0) || null) : RES[o.res];
+const FORMATS = [['mp4', 'MP4', 'Plays everywhere'], ['mkv', 'MKV', 'Many audio tracks'], ['mov', 'MOV', 'Apple devices'], ['webm', 'WebM', 'Web and Android'], ['avi', 'AVI', 'Older players'], ['3gp', '3GP', 'Very old phones'], ['mpeg', 'MPEG', 'DVD style'], ['flv', 'FLV', 'Legacy web video']];
+const resFactor = (v, o) => { const t = resTarget(o); if (!t) return 1; const s = Math.min(v.w, v.h); return Math.pow(Math.min(t, s) / s, 1.5); };
+const kindOf = (o) => o.compress ? 'compress' : o.convert ? 'convert' : o.mute ? 'mute' : 'none';
+const trimOf = (o) => ({ on: o.pStart > .004 || o.pEnd < .996, a: o.pStart, b: o.pEnd });
+const fracOf = (vs, o) => { if (vs.length === 1 && vs[0].id === 'combo') return vs[0].fr;
+  const t = trimOf(o); return (o.compress && t.on && vs.length === 1) ? Math.max(.03, t.b - t.a) : 1; };
+function outSize(v, o, fr) {
+  let s;
+  if (o.compress) {
+    s = o.method === 'size' ? Math.min(o.targetMB * .985, v.mb * fr * .97) : v.mb * fr * QF[o.quality] * CODEC[o.codec].k * resFactor(v, o);
+    s = Math.min(s, v.mb * fr * .97);
+  } else s = v.mb * (o.convert && o.format !== 'mp4' ? 1.02 : 1);
+  if (o.mute) s *= .985;
+  return s;
+}
+function bppOf(v, o, fr) {
+  const t = resTarget(o), s = Math.min(v.w, v.h), f = t ? Math.min(t, s) / s : 1;
+  const px = v.w * v.h * f * f, bits = Math.min(o.targetMB, v.mb * fr * .97) * 8e6 * .9;
+  return (bits / (v.dur * fr)) / (px * v.fps) * CODEC[o.codec].eff;
+}
+const qLabel = (b) => b >= .07 ? ['Excellent', 4] : b >= .045 ? ['Good', 3] : b >= .025 ? ['Fair', 2] : ['Soft', 1];
+const realSec = (v, o, fr) => o.compress ? v.mb * fr / (7 * CODEC[o.codec].speed) : o.convert ? v.mb / 120 : v.mb / 300;
+
+
+/* ================= Version 2: combine two clips ================= */
+const crOf = (id) => S.opt.cr[id] || [0, 1];
+const baseName = (n) => n.replace(/\.[^.]+$/, '');
+const maxVideos = () => (S.ver === 2 ? 2 : 1); /* Version 1: one video. Version 2: up to two, to compress or combine. */
+const comboOn = () => S.ver === 2 && S.opt.combine && S.opt.compress && S.sel.length === 2;
+function comboVid() {
+  const cs = selVids(), ks = cs.map((v) => { const [a, b] = crOf(v.id); return { v, a, b, kd: (b - a) * v.dur, km: (b - a) * v.mb }; });
+  const mb = sum(cs.map((v) => v.mb)), dur = sum(cs.map((v) => v.dur)), keptDur = sum(ks.map((k) => k.kd)), keptMB = sum(ks.map((k) => k.km));
+  return { id: 'combo', name: cs.map((v) => baseName(v.name)).join(' + ') + '.mp4', mb, dur, w: cs[0].w, h: cs[0].h, fps: cs[0].fps, fmt: cs[0].fmt, scene: cs[0].scene, keptDur, fr: Math.max(.03, keptMB / mb), parts: ks.map((k) => ({ scene: k.v.scene, name: k.v.name, kd: k.kd, frac: k.kd / keptDur })) };
+}
+const jobVids = () => comboOn() ? [comboVid()] : selVids();
+
+/* ================= State ================= */
+const seedHistory = () => [
+  { name: 'Wedding_Dance.mp4', before: 1420, after: 388, mode: 'compress', scene: 'party', date: 'Nov 14' },
+  { name: 'Hike_Summit.mp4', before: 860, after: 231, mode: 'compress', scene: 'road', date: 'Nov 12' },
+  { name: 'Class_Notes_Rec.mp4', before: 540, after: 96, mode: 'compress', scene: 'lecture', date: 'Nov 10' },
+  { name: 'Fireworks.mov', before: 478, after: 132, mode: 'compress', scene: 'city', date: 'Nov 9' },
+  { name: 'Garden_Timelapse.mp4', before: 320, after: 79, mode: 'compress', scene: 'puppy', date: 'Nov 9' },
+  { name: 'Skate_Clip.mp4', before: 214, after: 61, mode: 'compress', scene: 'screen', date: 'Nov 7' }
+];
+const freshOpt = () => ({ compress: true, method: 'quality', quality: 'balanced', targetMB: 16, res: 'orig', codec: 'h264', trim: false, tStart: .15, tEnd: .65, pStart: 0, pEnd: 1, convert: false, format: 'mp4', mute: false, replace: false, combine: false, cr: {}, sizeSrc: null, cw: 0, ch: 0, meta: true, keepShape: true, advOpen: false, trimOpen: false, cmpOpen: false, cmpSec: null });
+const S = { ver: 1, sheet: null, screen: 'splash', tab: 'videos', sel: [], sort: 'newest', album: 'All', query: '', searchOpen: false, opt: freshOpt(), prefs: { codec: 'h264', meta: true, hot: true, notify: true }, job: null, history: seedHistory(), failNext: 'none', dlg: null, jarAnim: true };
+
+/* ================= DOM refs ================= */
+const screenEl = $('#screen'), view = $('#view'), dock = $('#dock'), toastEl = $('#toast'), overlay = $('#overlay');
+let toastT = 0, splashT = 0;
+
+/* ================= Navigation ================= */
+function go(screen, opts = {}) {
+  if (screen !== 'options') { pvStop(); cvStop(); if (S.sheet) closeOverlay(); }
+  if (screen !== 'result') rvStop();
+  S.screen = screen;
+  if (['library', 'saved', 'prefs'].includes(screen)) S.tab = screen === 'library' ? 'videos' : screen;
+  render(opts);
+}
+function render(opts = {}) {
+  const keep = opts.keepScroll ? view.scrollTop : 0;
+  view.className = 'view';
+  if (!opts.keepScroll) { void view.offsetWidth; view.className = 'view enter'; }
+  view.innerHTML = VIEWS[S.screen]();
+  const hook = AFTER[S.screen]; if (hook) hook();
+  renderDock();
+  view.scrollTop = keep;
+  if (S.sheet && overlay.classList.contains('on')) openSheet(S.sheet, false);
+}
+function renderDock() {
+  const j = S.job; let h = '';
+  if (S.screen === 'library' && S.sel.length) h += selbarHTML();
+  if (S.screen === 'options') h += ctaHTML();
+  if (S.screen === 'result' && j && j.done && !j.failed) h += resultBarHTML();
+  if (S.screen === 'fail' && j && j.failed) h += failBarHTML();
+  if (['library', 'saved', 'prefs'].includes(S.screen)) h += navHTML();
+  dock.innerHTML = h;
+  if (S.screen === 'options') { updEst(); updTrim2(); pvPaint(); qfPaint(); if (comboOn()) { updClip(0); updClip(1); cvPaint(); } }
+}
+const navHTML = () => {
+  const t = [['videos', 'Videos', 'grid', 'library'], ['saved', 'Saved', 'jar', 'saved'], ['prefs', 'Settings', 'gear', 'prefs']];
+  return `<nav class="nav" aria-label="Main">${t.map(([k, l, i, a]) => `<button type="button" data-act="nav" data-arg="${a}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(i, 22)}<span>${l}</span></button>`).join('')}</nav>`;
+};
+
+/* ================= Videos ================= */
+function libList() {
+  const q = S.query.trim().toLowerCase();
+  const a = VIDEOS.filter((v) => (S.album === 'All' || v.album === S.album) && (!q || v.name.toLowerCase().includes(q)));
+  if (S.sort === 'largest') a.sort((x, y) => y.mb - x.mb);
+  else if (S.sort === 'name') a.sort((x, y) => x.name.localeCompare(y.name));
+  return a;
+}
+function gridHTML() {
+  const l = libList();
+  if (!l.length) return `<div class="empty">${mascot({ face: 'sleepy', size: 84, p: 1 })}<span>No videos match. Try another album or clear the search.</span></div>`;
+  return l.map((v) => {
+    const on = S.sel.includes(v.id);
+    return `<button type="button" class="tile" data-act="toggle" data-arg="${v.id}" aria-pressed="${on}" aria-label="${esc(v.name)}, ${fmtMB(v.mb)}, ${fmtDur(v.dur)}">
+<div class="thumb">${thumbSVG(v.scene)}<span class="bdg l">${fmtMB(v.mb)}</span><span class="bdg r">${fmtDur(v.dur)}</span><span class="ck">${ic('check', 14, 3)}</span></div>
+<div class="tname">${esc(v.name)}</div><div class="tmeta">${resName(v)} · ${v.date}</div></button>`;
+  }).join('');
+}
+function viewLibrary() {
+  return `<div class="hd">${mascot({ size: 42, p: 0, face: 'happy', cls: 'tap' })}<div class="grow"><div class="h1">Videos</div><div class="sub">${S.ver === 2 ? 'Pick one or two videos' : 'Pick a video'}</div></div>
+<button type="button" class="ibtn" data-act="search" aria-label="Search videos" aria-expanded="${S.searchOpen}">${ic('search', 20)}</button><button type="button" class="ibtn" data-act="sortOpen" aria-label="Sort videos">${ic('sort', 20)}</button></div>
+${S.searchOpen ? `<div class="srch">${ic('search', 18)}<input id="q" data-in="q" type="search" placeholder="Search by name" value="${esc(S.query)}" aria-label="Search videos by name" autocomplete="off"></div>` : ''}
+<div class="chips" style="margin-top:18px" role="group" aria-label="Album">${ALBUMS.map((a) => `<button type="button" class="chip" data-act="album" data-arg="${a}" aria-pressed="${S.album === a}">${a}</button>`).join('')}</div>
+<div class="grid${S.ver === 2 && S.sel.length >= 2 ? ' full' : ''}" id="grid">${gridHTML()}</div>`;
+}
+function selbarHTML() {
+  const vs = S.sel.map(vid), n = vs.length;
+  return `<div class="selbar"><div class="grow"><b>${n} video${n > 1 ? 's' : ''} selected</b><span>${fmtMB(sum(vs.map((v) => v.mb)))} in total</span></div><button type="button" class="ibtn" data-act="clearSel" aria-label="Clear selection">${ic('close', 18)}</button><button type="button" class="btn pri" data-act="next">Next</button></div>`;
+}
+
+/* ================= Options: one screen for everything ================= */
+const selVids = () => S.sel.map(vid).filter(Boolean);
+function summaryHTML(vs) {
+  if (vs.length === 1) { const v = vs[0]; return `<div class="card sumcard"><div class="thumb">${thumbSVG(v.scene)}</div><div class="grow"><b>${esc(v.name)}</b><span>${resName(v)} · ${fmtDur(v.dur)} · ${v.fps} fps<br>${fmtMB(v.mb)} · ${v.fmt}</span></div></div>`; }
+  const th = vs.slice(0, 3).map((v, i) => `<div class="thumb" style="left:${i * 9}px;top:${i * 6}px;z-index:${3 - i}">${thumbSVG(v.scene)}</div>`).join('');
+  return `<div class="card sumcard"><div class="stackth">${th}</div><div class="grow"><b>${vs.length} videos</b><span>${fmtMB(sum(vs.map((v) => v.mb)))} in total<br>Each one is done in turn</span></div></div>`;
+}
+const sw = (key, label, on) => `<button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${label}" data-act="otog" data-arg="${key}"></button>`;
+function chipsRow(items, cur, act) { return `<div class="chips s">${items.map(([k, l]) => `<button type="button" class="chip" data-act="${act}" data-arg="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join('')}</div>`; }
+function ctaHTML() { return `<div class="cta"><div class="grow"><b id="ctaMain"></b><span id="ctaSub"></span></div><button type="button" class="btn pri" id="runBtn" data-act="run">Compress</button></div>`; }
+function updEst() {
+  const vs = jobVids(), o = S.opt; if (!vs.length) return;
+  const n = vs.length, fr = fracOf(vs, o), tot = sum(vs.map((v) => v.mb)), out = sum(vs.map((v) => outSize(v, o, fr)));
+  const pc = Math.min(99, Math.round((1 - out / tot) * 100));
+  const main = $('#ctaMain'), subEl = $('#ctaSub'), btn = $('#runBtn'); if (!main) return;
+  let disabled = !o.compress && !o.convert && !o.mute, bigMsg = '';
+  if (o.compress && o.method === 'size' && vs.every((v) => o.targetMB >= v.mb * fr * .97)) { disabled = true; bigMsg = `Already under ${o.targetMB} MB. Pick a smaller size.`; }
+  const e2 = $('#v2est');
+  if (e2) { e2.textContent = `${fmtMB(tot)} to ${fmtMB(out)}`; const sav = clamp(1 - out / tot, 0, 1), mm = $('#v2m [data-m]'); if (mm) setMascot(mm, sav, 1 - .38 * sav); }
+  const bits = [];
+  if (o.compress) bits.push(pc > 0 ? `Saves ${pc}%` : 'Smaller');
+  if (o.convert) bits.push(o.format.toUpperCase());
+  if (o.mute) bits.push('No sound');
+  if (comboOn()) bits.push('2 clips in 1'); else if (n > 1) bits.push(`${n} videos`);
+  main.textContent = disabled && !o.compress && !o.convert && !o.mute ? 'Nothing selected yet' : `About ${fmtMB(out)}`;
+  subEl.textContent = bigMsg || (!o.compress && !o.convert && !o.mute ? 'Turn on an option above' : bits.join(' · '));
+  btn.disabled = disabled;
+  btn.textContent = comboOn() ? 'Combine' : o.compress ? 'Compress' : o.convert ? 'Convert' : 'Remove sound';
+}
+
+
+/* ================= Version 1: preview player, trim strip, rows ================= */
+const PV = { playing: false, pos: 0, timer: 0, last: 0 };
+const pvRange = () => { const o = S.opt; return o.compress ? [o.pStart, o.pEnd] : [0, 1]; };
+function pvHTML(v) {
+  return `<div class="pv${PV.playing ? ' playing' : ''}" role="button" tabindex="0" data-act="pvToggle" aria-label="Play or pause the preview"><div class="pvimg">${thumbSVG(v.scene)}</div><span class="pvbadge" hidden></span><span class="pvt"></span><div class="pvbar"><i></i></div><span class="pvplay">${ic('play', 26)}</span></div>`;
+}
+function pvPaint() {
+  const v = selVids()[0]; if (!v) return;
+  const [a, b] = pvRange(); PV.pos = clamp(PV.pos, a, b);
+  document.querySelectorAll('.pv').forEach((el) => {
+    el.classList.toggle('playing', PV.playing);
+    const f = el.querySelector('.pvbar i'); if (f) f.style.width = (((PV.pos - a) / ((b - a) || 1)) * 100).toFixed(1) + '%';
+    const t = el.querySelector('.pvt'); if (t) t.textContent = `${fmtDur(PV.pos * v.dur)} / ${fmtDur(v.dur)}`;
+    const bd = el.querySelector('.pvbadge'); if (bd) { const part = a > 0 || b < 1; bd.hidden = !part; bd.textContent = `Part ${fmtDur(a * v.dur)} to ${fmtDur(b * v.dur)}`; }
+    const sv = el.querySelector('.pvimg svg'); if (sv) sv.style.transform = `scale(1.12) translateX(${((.5 - PV.pos) * 8).toFixed(2)}%)`;
+  });
+  const ph = $('#pPh'); if (ph) ph.style.left = `calc(7px + (100% - 14px) * ${PV.pos.toFixed(4)})`;
+}
+function pvStart() { if (PV.playing) return; PV.playing = true; const [a, b] = pvRange(); if (PV.pos >= b - .002 || PV.pos < a) PV.pos = a; PV.last = performance.now(); clearInterval(PV.timer); PV.timer = setInterval(pvTick, 80); pvPaint(); }
+function pvStop() { PV.playing = false; clearInterval(PV.timer); pvPaint(); }
+function pvTick() {
+  const v = selVids()[0];
+  if (!document.querySelector('.pv') || !v) { pvStop(); return; }
+  const [a, b] = pvRange(), now = performance.now(), dt = (now - PV.last) / 1000; PV.last = now;
+  PV.pos += dt * Math.max(b - a, .001) / 8;       // a part plays through in about 8 seconds, whatever its real length
+  if (PV.pos >= b) PV.pos = a;
+  pvPaint();
+}
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+function trimHTML2(v, off) {
+  const frames = Array.from({ length: 6 }, (_, i) => `<div class="fr"><svg viewBox="${(i * 21.2).toFixed(1)} 0 54 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENES[v.scene]}</svg></div>`).join('');
+  return `<div class="trim${off ? ' off' : ''}" style="margin-top:14px"><div class="tcap"><span class="tkeep" id="pKeep"></span><button type="button" class="chip" id="pReset" data-act="partReset" hidden>Whole video</button></div><div class="tbox"><div class="frames">${frames}</div><div class="dim" id="pA"></div><div class="dim" id="pB"></div><div class="selbox" id="pSel"></div><span class="ph" id="pPh"></span><input type="range" min="0" max="1000" id="pS" data-in="pstart" aria-label="Start of the part to compress"><input type="range" min="0" max="1000" id="pE" data-in="pend" aria-label="End of the part to compress"></div><div class="times"><span id="pL"></span><span id="pR"></span></div></div>`;
+}
+function updTrim2() {
+  const o = S.opt, v = selVids()[0], a = $('#pA'); if (!a || !v) return;
+  const L = `calc(7px + (100% - 14px) * ${o.pStart})`, R = `calc(7px + (100% - 14px) * ${o.pEnd})`;
+  a.style.left = '0'; a.style.width = L;
+  const b = $('#pB'); b.style.left = R; b.style.right = '0';
+  const sl = $('#pSel'); sl.style.left = L; sl.style.width = `calc((100% - 14px) * ${(o.pEnd - o.pStart).toFixed(4)})`;
+  const part = o.pStart > .004 || o.pEnd < .996;
+  $('#pKeep').innerHTML = !o.compress ? 'Turn on Compression to compress only a part' : part ? `Compressing <b>${fmtDur((o.pEnd - o.pStart) * v.dur)}</b> of ${fmtDur(v.dur)}` : 'Whole video. Drag the handles to pick a part.';
+  $('#pReset').hidden = !part || !o.compress; a.closest('.trim').classList.toggle('set', part && o.compress); const ph = $('#partHint'); if (ph) ph.textContent = partHint(v, o);
+  $('#pL').textContent = 'From ' + fmtDur(o.pStart * v.dur); $('#pR').textContent = 'To ' + fmtDur(o.pEnd * v.dur);
+  const x = $('#pS'), y = $('#pE'); if (x && document.activeElement !== x) x.value = Math.round(o.pStart * 1000); if (y && document.activeElement !== y) y.value = Math.round(o.pEnd * 1000);
+}
+/* resolution, in the Compression panel: a dropdown where every option shows its real pixel size for this video */
+const dimTxt = (w, h) => `${w} × ${h}`;
+function resHTML(o) {
+  const vs = jobVids(), v = vs[0], same = vs.every((x) => x.w === v.w && x.h === v.h);
+  const short = Math.max(...vs.map((x) => Math.min(x.w, x.h)));
+  const keys = ['orig', '1080', '720', '480', '360', '240'].filter((k) => k === 'orig' || RES[k] < short);
+  const name = (k) => k === 'orig' ? 'Original' : k + 'p';
+  const opts = keys.map((k) => { const d = dimsFor(v, k, o); return [k, same ? `${name(k)} · ${dimTxt(d.w, d.h)}` : name(k)]; });
+  if (same) opts.push(['custom', o.res === 'custom' ? `Custom · ${dimTxt(o.cw, o.ch)}` : 'Custom size…']);
+  const cur = opts.some(([k]) => k === o.res) ? o.res : 'orig';
+  let h = `<div class="qsel"><select id="rSel" data-in="res">${opts.map(([k, l]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>${ic('chev', 16)}</div>`;
+  if (!same) return h + '<span class="d" style="margin-top:8px">These videos are different sizes, so each one keeps its own shape.</span>';
+  if (o.res !== 'custom') return h;
+  const fld = (id, k, lab, val) => `<div class="rsz-f"><label for="${id}">${lab}</label><div class="qinw"><input id="${id}" class="qin" type="text" inputmode="numeric" value="${val}" data-in="${k}" enterkeyhint="done" autocomplete="off"><span>px</span></div></div>`;
+  return h + `<div class="rsz">${fld('rW', 'rw', 'Width', o.cw)}<span class="x">×</span>${fld('rH', 'rh', 'Height', o.ch)}</div>
+<button type="button" class="chk" role="checkbox" aria-checked="${o.keepShape}" data-act="rkeep" style="margin-top:12px"><span class="box">${ic('check', 16, 3.2)}</span><span class="grow"><b>Keep the shape</b><span class="d">${o.keepShape ? 'Type one side, the app works out the other.' : 'The picture is stretched to the size you type.'}</span></span></button><span class="d" id="rHint" style="margin-top:8px">${resHintTxt(o, v)}</span>`;
+}
+let RESN = '';   /* why the numbers changed after the user typed them */
+const resHintTxt = (o, v) => (o.cw > v.w || o.ch > v.h) ? `The app never makes a video bigger. Most it can be: ${dimTxt(v.w, v.h)}.` : RESN;
+function resFix() {
+  const o = S.opt, v = jobVids()[0], ar = v.w / v.h;
+  const tw = Math.round(o.cw) || 64, th = Math.round(o.ch) || 64, big = tw > v.w || th > v.h;
+  let w = clamp(tw, 64, v.w), h = clamp(th, 64, v.h);
+  if (o.keepShape) { h = Math.round(w / ar); if (h > v.h) { h = v.h; w = Math.round(h * ar); } }
+  o.cw = even(w); o.ch = even(h);
+  RESN = big ? `The app never makes a video bigger, so it is set to ${dimTxt(o.cw, o.ch)}.` : (o.cw !== tw || o.ch !== th) && !o.keepShape ? `Video sizes have to be even numbers, so ${dimTxt(tw, th)} became ${dimTxt(o.cw, o.ch)}.` : '';
+}
+const moreHTML = (o) => `<div class="morebox">${o.compress
+  ? `<div class="sec-t" style="margin-top:16px">Video format inside the file</div>${chipsRow(Object.entries(CODEC).map(([c, x]) => [c, x.label]), o.codec, 'codec')}<span class="d" style="margin-top:10px">${CODEC[o.codec].d}${o.codec !== 'h264' ? '. Older phones and TVs may not play it.' : ''}</span>`
+  : `<span class="d" style="margin-top:14px">The codec applies when Compression is on.</span>`}
+<div class="row" style="margin-top:10px;border-top:2px solid var(--line);padding-bottom:4px"><div class="grow"><b>Keep date and location</b><span class="d">The new file keeps when and where it was filmed.</span></div>${sw('meta', 'Keep date and location', o.meta)}</div></div>`;
+function viewOptions() {
+  const vs = selVids(), o = S.opt, one = vs.length === 1, v = vs[0];
+  const app = ALLAPPS.find((a) => a[0] === o.sizeSrc), qName = easyName(o.quality);
+  const qv = !o.compress ? ['Not compressed', 1] : o.method === 'size' ? [app ? `${appShort(app)} · ${o.targetMB} MB` : `${o.targetMB} MB`, 0] : [qName, 0];
+  const qhint = !o.compress ? 'Only the format or sound changes' : o.res === 'orig' ? 'How small it gets' : (o.res === 'custom' ? dimTxt(o.cw, o.ch) : o.res + 'p');
+  const fv = o.convert ? [o.format.toUpperCase(), 0] : ['Keep as is', 1];
+  const row = (k, icn, label, hint, val, on) => `<button type="button" class="rrow${on ? ' on' : ''}" data-act="row" data-arg="${k}" aria-label="${label}: ${val[0]}"><span class="ri">${ic(icn, 20)}</span><span class="grow"><b>${label}</b><span class="d">${hint}</span></span><span class="val${val[1] ? ' dim' : ''}">${val[0]}</span>${ic('chev', 16)}</button>`;
+  const rows = cmpRowHTML(o, qhint, qv) + (o.cmpOpen ? cmpBoxHTML() : '')
+    + row('format', 'swap', 'Format', 'The type of video file', fv, o.convert)
+    + `<div class="rrow${o.mute ? ' on' : ''}"><span class="ri">${ic('volOff', 20)}</span><span class="grow"><b>Remove sound</b><span class="d">Takes out all the audio</span></span>${sw('mute', 'Remove sound', o.mute)}</div>`
+    + `<button type="button" class="rrow" data-act="adv" aria-expanded="${o.advOpen}"><span class="ri">${ic('gear', 20)}</span><span class="grow"><b>More settings</b><span class="d">Codec, date and location</span></span>${ic('chev', 16)}</button>`
+    + (o.advOpen ? moreHTML(o) : '');
+  const sub = one ? v.name : vs.length + ' videos';
+  return `<div class="hd"><button type="button" class="ibtn" data-act="back" aria-label="Back">${ic('back', 20)}</button><div class="grow"><div class="h1">Options</div><div class="sub">${esc(sub)}</div></div></div>
+${one ? pvHTML(v) + partHTML(v, o) : S.ver === 2 && vs.length === 2 ? comboTopHTML(vs) : summaryHTML(vs)}
+<div class="estv"><span id="v2m">${mascot({ size: 54, p: 0, face: 'happy', bob: false })}</span><div class="grow"><span class="d" style="margin:0">Estimated size</span><b class="num" id="v2est"></b></div></div>
+<div class="rows">${rows}</div>
+<button type="button" class="chk" role="checkbox" aria-checked="${o.replace}" data-act="otog" data-arg="replace"><span class="box">${ic('check', 16, 3.2)}</span><span class="grow"><b>${S.ver === 2 && !one ? (comboOn() ? 'Replace both originals' : 'Replace the originals') : 'Replace the original'}</b><span class="d">${S.ver === 2 && !one ? 'Deleted for good when you go back or share. Android may ask you to confirm.' : one && o.compress && (o.pStart > .004 || o.pEnd < .996) ? 'Deleted for good when you go back or share. Android may ask you to confirm. The new file has only the part you chose.' : 'Deleted for good when you go back or share. Android may ask you to confirm.'}</span></span></button>`;
+}
+
+const cvTotal = () => selVids().map((v) => { const [a, b] = crOf(v.id); return (b - a) * v.dur; });
+function comboTopHTML(vs) {
+  const o = S.opt, on = comboOn(), [A, B] = vs;
+  const head = `<button type="button" class="chk cmb${on ? ' on' : ''}${o.compress ? '' : ' dis'}" role="checkbox" aria-checked="${on}" aria-disabled="${!o.compress}" data-act="otog" data-arg="combine"><span class="box">${ic('check', 16, 3.2)}</span><span class="grow"><b>Combine into one video</b><span class="d">${o.compress ? 'Pick a part of each clip. They are joined and compressed once.' : 'Turn on Compression to combine the two clips.'}</span></span></button>`;
+  if (!on) {
+    const th = vs.map((v, i) => `<div class="thumb" style="left:${i * 9}px;top:${i * 6}px;z-index:${3 - i}">${thumbSVG(v.scene)}</div>`).join('');
+    return `${head}<div class="card sumcard"><div class="stackth">${th}</div><div class="grow"><b>2 videos</b><span>${fmtMB(sum(vs.map((v) => v.mb)))} in total<br>Each one is done in turn</span></div></div>`;
+  }
+  const card = (v, i) => `<div class="clipc" data-i="${i}"><div class="clh"><span class="cn">${i + 1}</span><div class="grow"><b>${esc(v.name)}</b><span class="d" data-ck></span></div></div>${clipStripHTML(v, i)}</div>`;
+  return `${head}<div class="rvp cvp${CV.playing ? ' playing' : ''}" role="button" tabindex="0" data-act="cvToggle" aria-label="Play or pause the joined preview"><div class="pvimg">${thumbSVG(A.scene)}</div><span class="pvbadge"></span><span class="pvt"></span><div class="pvbar"><i></i></div><span class="pvplay">${ic('play', 26)}</span></div>
+${card(A, 0)}<button type="button" class="chip swp" data-act="cswap" aria-label="Swap the order of the two clips">${ic('swapH', 15, 2.4)}Swap order</button>${card(B, 1)}`;
+}
+function clipStripHTML(v, i) {
+  const frames = Array.from({ length: 6 }, (_, k) => `<div class="fr"><svg viewBox="${(k * 21.2).toFixed(1)} 0 54 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENES[v.scene]}</svg></div>`).join('');
+  return `<div class="trim cs" data-i="${i}" style="margin-top:6px"><div class="tcap"><span class="tkeep"></span><button type="button" class="chip crst" data-act="clipReset" data-arg="${i}" hidden>Whole clip</button></div><div class="tbox"><div class="frames">${frames}</div><div class="dim da"></div><div class="dim db"></div><div class="selbox"></div><span class="ph"></span><input type="range" min="0" max="1000" data-in="cstart" data-i="${i}" aria-label="Start of the part of clip ${i + 1}"><input type="range" min="0" max="1000" data-in="cend" data-i="${i}" aria-label="End of the part of clip ${i + 1}"></div><div class="times"><span class="tl"></span><span class="tr"></span></div></div>`;
+}
+function updClip(i) {
+  const v = selVids()[i], root = document.querySelector(`.trim.cs[data-i="${i}"]`); if (!v || !root) return;
+  const [a, b] = crOf(v.id), q = (c) => root.querySelector(c);
+  const L = `calc(7px + (100% - 14px) * ${a})`, R = `calc(7px + (100% - 14px) * ${b})`;
+  q('.da').style.left = '0'; q('.da').style.width = L; q('.db').style.left = R; q('.db').style.right = '0';
+  const sl = q('.selbox'); sl.style.left = L; sl.style.width = `calc((100% - 14px) * ${(b - a).toFixed(4)})`;
+  const part = a > .004 || b < .996;
+  q('.tkeep').innerHTML = part ? `Using <b>${fmtDur((b - a) * v.dur)}</b> of ${fmtDur(v.dur)}` : 'Whole clip. Drag the handles to pick a part.';
+  q('.crst').hidden = !part; root.classList.toggle('set', part);
+  q('.tl').textContent = 'From ' + fmtDur(a * v.dur); q('.tr').textContent = 'To ' + fmtDur(b * v.dur);
+  const ck = document.querySelector(`.clipc[data-i="${i}"] [data-ck]`); if (ck) ck.textContent = `${fmtDur((b - a) * v.dur)} of ${fmtDur(v.dur)} · ${fmtMB(v.mb)}`;
+  const xs = root.querySelectorAll('input[type=range]'); if (document.activeElement !== xs[0]) xs[0].value = Math.round(a * 1000); if (document.activeElement !== xs[1]) xs[1].value = Math.round(b * 1000);
+}
+/* the joined preview: clip 1's part, then clip 2's part (a few seconds of demo time for the whole thing) */
+const CV = { playing: false, pos: 0, timer: 0, last: 0 };
+function cvPaint() {
+  const el = document.querySelector('.cvp'); if (!el) return;
+  const vs = selVids(), kd = cvTotal(), K = sum(kd) || 1; CV.pos = clamp(CV.pos, 0, 1);
+  const t = CV.pos * K; let i = 0, acc = 0; while (i < kd.length - 1 && t > acc + kd[i]) { acc += kd[i]; i++; }
+  const within = kd[i] ? clamp((t - acc) / kd[i], 0, 1) : 0, [a, b] = crOf(vs[i].id);
+  el.classList.toggle('playing', CV.playing);
+  const img = el.querySelector('.pvimg'); if (img.dataset.sc !== vs[i].scene) { img.dataset.sc = vs[i].scene; img.innerHTML = thumbSVG(vs[i].scene); }
+  const sv = img.querySelector('svg'); if (sv) sv.style.transform = `scale(1.12) translateX(${((.5 - within) * 8).toFixed(2)}%)`;
+  el.querySelector('.pvbar i').style.width = (CV.pos * 100).toFixed(1) + '%';
+  el.querySelector('.pvt').textContent = `${fmtDur(t)} / ${fmtDur(K)}`;
+  const bd = el.querySelector('.pvbadge'); bd.textContent = `Clip ${i + 1} of 2`;
+  document.querySelectorAll('.trim.cs').forEach((r, k) => { const ph = r.querySelector('.ph'); ph.style.display = k === i ? '' : 'none'; if (k === i) ph.style.left = `calc(7px + (100% - 14px) * ${(a + (b - a) * within).toFixed(4)})`; });
+}
+function cvStart() { if (CV.playing) return; CV.playing = true; if (CV.pos >= .999) CV.pos = 0; CV.last = performance.now(); clearInterval(CV.timer); CV.timer = setInterval(cvTick, 80); cvPaint(); }
+function cvStop() { CV.playing = false; clearInterval(CV.timer); cvPaint(); }
+function cvTick() {
+  if (!document.querySelector('.cvp')) { cvStop(); return; }
+  const now = performance.now(); CV.pos += (now - CV.last) / 1000 / 10; CV.last = now;
+  if (CV.pos >= 1) CV.pos = 0;
+  cvPaint();
+}
+/* ================= Compression choices ================= */
+const EASY = [
+  ['small', 'Small file', 'smallest', 'Softer detail, quickest', 'Small file'],
+  ['medium', 'Medium file', 'balanced', 'Good for sharing and storage', 'Medium file'],
+  ['large', 'Large file', 'light', 'Looks the same, biggest file', 'Large file']
+];
+const easyName = (q) => (EASY.find((e) => e[2] === q) || EASY[1])[4];
+/* size limits Raisin fits to: [key, name, MB] */
+const ALLAPPS = [['whatsapp', 'WhatsApp', 16], ['messenger', 'Messenger', 25], ['signal', 'Signal', 10], ['telegram', 'Telegram', 50], ['gmail', 'Gmail', 25], ['outlook', 'Outlook', 10]];
+const appShort = (a) => a[1];
+const QS = { draft: '16' };
+const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+function dimsFor(v, key, o) {
+  if (key === 'custom') return { w: o.cw, h: o.ch };
+  const t = RES[key], s = Math.min(v.w, v.h);
+  if (!t || t >= s) return { w: v.w, h: v.h };
+  const f = t / s; return { w: even(v.w * f), h: even(v.h * f) };
+}
+function qsInit() { QS.draft = String(S.opt.targetMB); QS.touched = false; }
+/* expected quality at a target size, for the worst of the videos in the job */
+function fitInfo(vs, o, fr, mb) {
+  const t = { ...o, compress: true, method: 'size', targetMB: mb };
+  if (vs.every((x) => mb >= x.mb * fr * .97)) return { under: true, ql: 'Already under', qn: 4 };
+  const [ql, qn] = qLabel(Math.min(...vs.map((x) => bppOf(x, t, fr)))); return { under: false, ql, qn };
+}
+function qfPaint() {
+  const el = $('#qfHint'); if (!el) return;
+  { const o = S.opt, on = o.compress && o.method === 'size' && (o.sizeSrc === 'custom' || !o.sizeSrc); if (!on && !QS.touched) { el.innerHTML = ''; return; } }
+  const vs = jobVids(), mb = parseFloat(String(QS.draft).replace(',', '.')), fr = fracOf(vs, S.opt);
+  if (!(mb > 0)) { el.innerHTML = ''; return; }
+  const f = fitInfo(vs, S.opt, fr, mb);
+  if (f.under) { el.innerHTML = `<div class="tip">${ic('info', 18)}<span>Already near or under ${mb} MB. Pick a smaller size.</span></div>`; return; }
+  el.innerHTML = `<div class="qrow"><span class="mut" style="font-size:14px">Expected quality</span><span class="qm q${f.qn}">${[1, 2, 3, 4].map((i) => `<i class="${i <= f.qn ? 'on' : ''}"></i>`).join('')}</span><b style="font-size:14px">${f.ql}</b></div>${f.qn === 1 ? `<div class="tip">${ic('info', 18)}<span>That is very small for this much video. A lower resolution above, or a bigger size, keeps more detail.</span></div>` : `<p class="d" style="margin-top:8px">The app checks the finished file. If it is over ${mb} MB, it tries again on its own.</p>`}`;
+}
+
+/* ================= Both versions: the Compression row opens in place ================= */
+function cmpRowHTML(o, hint, val) {
+  return `<button type="button" class="rrow${o.compress ? ' on' : ''}" data-act="cmp" aria-expanded="${!!o.cmpOpen}" aria-label="Compression: ${val[0]}"><span class="ri">${ic('compress', 20)}</span><span class="grow"><b>Compression</b><span class="d">${hint}</span></span><span class="val${val[1] ? ' dim' : ''}">${val[0]}</span>${ic('chev', 16)}</button>`;
+}
+function cmpBoxHTML() {
+  const vs = jobVids(), o = S.opt, sel = selVids(), n = sel.length, fr = fracOf(vs, o), sec = o.cmpSec, combo = comboOn();
+  const now = fmtMB(sum(vs.map((x) => x.mb * fr)));
+  const lead = combo ? `The joined video is ${now} now.` : n > 1 ? `${n} videos, ${now} now. Each one is made to fit on its own.` : `${now} now.`;
+  const app = ALLAPPS.find((a) => a[0] === o.sizeSrc);
+  const appOn = o.compress && o.method === 'size' && !!app, qOn = o.compress && o.method === 'quality', exOn = o.compress && o.method === 'size' && !app;
+  const resVal = o.res === 'orig' ? 'Original' : o.res === 'custom' ? dimTxt(o.cw, o.ch) : o.res + 'p';
+  const sh = (k, title, d, val, on, dim) => `<button type="button" class="csec${on ? ' on' : ''}" data-act="csec" data-arg="${k}" data-sec="${k}" aria-expanded="${sec === k}"><span class="grow"><b>${title}</b><span class="d">${d}</span></span>${val ? `<span class="cval${dim ? ' dim' : ''}">${on ? ic('check', 14, 3) : ''}${val}</span>` : ''}${ic('chev', 16)}</button>`;
+  let body = '';
+  if (sec === 'app') body = `<div class="cbody"><div class="fits" role="radiogroup" aria-label="Fit an app">${ALLAPPS.map(([k, name, mb]) => { const f = fitInfo(vs, o, fr, mb); return `<button type="button" class="fit" role="radio" aria-checked="${appOn && o.sizeSrc === k}" data-act="v2app" data-arg="${k}"><b>${name}</b><span class="num">${mb} MB</span><span class="fq${f.qn === 1 ? ' soft' : ''}">${f.ql}</span></button>`; }).join('')}</div></div>`;
+  if (sec === 'quality') body = `<div class="cbody" role="radiogroup" aria-label="Pick a quality">${EASY.map(([k, t, q, d]) => { const est = sum(vs.map((x) => outSize(x, { ...o, compress: true, method: 'quality', quality: q }, fr))); return `<button type="button" class="opt" role="radio" aria-checked="${qOn && o.quality === q}" data-act="v2q" data-arg="${q}"><div class="grow"><b>${t}</b><span class="d">${d}</span></div><div class="est"><b>${fmtMB(est)}</b></div></button>`; }).join('')}</div>`;
+  if (sec === 'exact') body = `<div class="cbody"><div class="qex${exOn ? ' on' : ''}"><div class="qinw"><input id="qfIn" class="qin" type="text" inputmode="decimal" value="${esc(QS.draft)}" data-in="qdraft" enterkeyhint="done" autocomplete="off" aria-label="Exact size in MB"><span>MB</span></div><button type="button" class="btn pri" data-act="qsApplyMB">Use</button></div><div id="qfHint"></div></div>`;
+  if (sec === 'res') body = `<div class="cbody">${resHTML(o)}</div>`;
+  return `<div class="morebox cmpbox"><button type="button" class="opt coff" role="radio" aria-checked="${!o.compress}" data-act="v2q" data-arg="off"><span class="ri2">${ic('close', 18)}</span><span class="grow"><b>Don't compress</b><span class="d">Keep the size. Only change the format or sound.</span></span></button>
+<span class="d" style="margin:12px 0 6px">${lead}</span>
+${sh('app', 'Fit an app', 'Make it small enough to send', appOn ? `${app[1]} · ${o.targetMB} MB` : 'Pick one', appOn, !appOn)}${sec === 'app' ? body : ''}
+${sh('quality', 'Pick a quality', 'Small, medium or large file', qOn ? easyName(o.quality) : 'Pick one', qOn, !qOn)}${sec === 'quality' ? body : ''}
+${sh('exact', 'Exact size', 'Type the size you need', exOn ? `${o.targetMB} MB` : 'Type one', exOn, !exOn)}${sec === 'exact' ? body : ''}
+${sh('res', 'Resolution', 'How many pixels the picture has', resVal, false, o.res === 'orig')}${sec === 'res' ? body : ''}</div>`;
+}
+function cmpReveal(sel) {
+  const el = view.querySelector(sel); if (!el) return;
+  const r = el.getBoundingClientRect(), vr = view.getBoundingClientRect(), sc = (vr.height / view.clientHeight) || 1;
+  if (r.top < vr.top + 6 || r.bottom > vr.bottom - 90) view.scrollTop += (r.top - vr.top) / sc - 70;
+}
+
+function sheetHTML(k) {
+  const vs = jobVids(), o = S.opt, one = vs.length === 1, v = vs[0], fr = fracOf(vs, o), grab = '<div class="grab"></div>';
+  const radio = (on, act, arg, inner) => `<button type="button" class="opt" role="radio" aria-checked="${on}" data-act="${act}" data-arg="${arg}">${inner}</button>`;
+  return `${grab}<h3>Format</h3><span class="d">Save it as another type of video file.</span><div role="radiogroup" aria-label="Format" style="margin-top:6px">${radio(!o.convert, 'v2f', 'keep', `<div class="grow"><b>Keep as is</b><span class="d">Same type as the original${one ? ' (' + v.fmt + ')' : ''}</span></div>`)}</div>
+<div class="fmts" role="radiogroup" aria-label="Convert to">${FORMATS.map(([f, l, d]) => `<button type="button" class="fmt" role="radio" aria-checked="${o.convert && o.format === f}" data-act="v2f" data-arg="${f}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>`;
+}
+function openSheet(k, anim = true) {
+  const old = overlay.querySelector('.sheet'), st = old ? old.scrollTop : 0;
+  S.sheet = k;
+  overlay.innerHTML = `<div class="scrim" data-act="closeOv"></div><div class="sheet tall${anim ? '' : ' noanim'}" role="dialog" aria-label="${k}">${sheetHTML(k)}</div>`;
+  overlay.classList.add('on');
+  const sh = overlay.querySelector('.sheet'); if (!anim && sh) sh.scrollTop = st;
+  if (anim) { const b = overlay.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
+  updEst();
+}
+
+/* ================= Processing ================= */
+const QUIPS = {
+  compress: ['Drying in the sun', 'Squeezing out the extras', 'Keeping the sweet parts', 'Getting raisin-sized'],
+  convert: ['Repacking the video', 'Mixing in the new format', 'Sealing the new file'],
+  mute: ['Hushing the audio', 'Keeping the picture as it is']
+};
+const VERB = { compress: 'Compressing', convert: 'Converting', mute: 'Removing sound' };
+const verbOf = (j) => j.combo ? 'Combining' : VERB[j.kind];
+const quipsOf = (j) => j.combo ? ['Joining the two clips', 'Drying in the sun', 'Keeping the sweet parts', 'Getting raisin-sized'] : QUIPS[j.kind];
+const countOf = (j) => j.combo ? '2 clips in 1' : `${j.plan.length} video${j.plan.length > 1 ? 's' : ''}`;
+function startJob() {
+  const vs = jobVids(), o = { ...S.opt }, kind = kindOf(o); if (kind === 'none') return;
+  { const t = trimOf(o); o.trim = t.on; o.tStart = t.a; o.tEnd = t.b; }
+  if (comboOn()) o.trim = false;
+  if (S.job && !S.job.done) { toast('Still working on the last job.'); return; }
+  const fr = fracOf(vs, o);
+  const plan = vs.map((v) => ({ v, out: outSize(v, o, fr), ms: kind === 'compress' ? clamp(3600 + v.mb * 1.4, 3800, 6800) : 1800, real: realSec(v, o, fr) }));
+  let fk = S.failNext;
+  if (fk === 'space') { takeFail(); spaceSheet(sum(plan.map((x) => x.out))); return; }
+  if (fk === 'miss' && !(o.compress && o.method === 'size')) fk = 'none';
+  if (fk !== 'none') takeFail();
+  const j = S.job = { ver: S.ver, combo: comboOn(), kind, opt: o, plan, idx: 0, ip: 0, e: 0, p: 0, done: false, bg: false, results: [], itemT0: performance.now(), replaced: false, timer: 0, srcs: selVids().slice(), sel: S.sel.slice(), ci: 0, failKind: fk === 'none' ? null : fk, totalReal: sum(plan.map((x) => x.real)) };
+  go('process');
+  j.timer = setInterval(tick, 70);
+}
+function tick() {
+  const j = S.job; if (!j || j.done) return;
+  const it = j.plan[j.idx], ip = clamp((performance.now() - j.itemT0) / it.ms, 0, 1);
+  j.ip = ip; j.e = ip < .5 ? 2 * ip * ip : 1 - Math.pow(-2 * ip + 2, 2) / 2;
+  j.p = (j.idx + j.e) / j.plan.length;
+  if (j.failKind === 'fail' && j.p >= .42) { failJob('fail'); return; }
+  if (ip >= 1) {
+    if (j.failKind === 'miss' && j.idx === j.plan.length - 1) { if (!j.retried) { j.retried = true; j.itemT0 = performance.now(); j.ip = 0; j.e = 0; return; } failJob('miss'); return; }
+    j.results.push({ v: it.v, out: it.out });
+    j.idx++;
+    if (j.idx >= j.plan.length) { complete(); return; }
+    j.itemT0 = performance.now(); j.ip = 0; j.e = 0;
+    if (S.screen === 'process') { const mm = $('#pM [data-m]'); if (mm) setMascot(mm, procP(j, 0), 1, PC); paintItems(); }
+  }
+  if (S.screen === 'process') paintProcess();
+}
+const PC = 99;   // the grape shrinks around the middle of the ring, not around the ground
+const procP = (j, e) => j.kind === 'compress' ? e : e * .25;
+const procScale = (j, e) => j.kind === 'compress' ? 1 - .38 * e : 1;
+function complete() {
+  const j = S.job; clearInterval(j.timer); j.done = true; j.p = 1; j.e = 1;
+  j.results.forEach((r) => S.history.unshift({ name: r.v.name, before: r.v.mb, after: r.out, mode: j.kind, scene: r.v.scene, date: 'Today' }));
+  S.jarAnim = true;
+  if (S.screen === 'process') {
+    paintProcess(true);
+    setTimeout(() => { if (S.job === j && S.screen === 'process') go('result'); }, 950);
+  }
+}
+function viewProcess() {
+  const j = S.job, v = j.plan[j.idx].v, n = j.plan.length;
+  const face = j.kind === 'mute' ? 'shh' : 'effort';
+  const C = 2 * Math.PI * 112;
+  return `<div class="hd"><div class="grow"><div class="h1">${verbOf(j)}</div><div class="sub" id="pItem">${n > 1 ? `Video ${j.idx + 1} of ${n} · ` : ''}${esc(v.name)}</div></div></div>
+<div class="ringwrap" id="pRing" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${verbOf(j)}"><svg class="ring" viewBox="0 0 250 250" aria-hidden="true"><circle cx="125" cy="125" r="112" fill="none" stroke="#232326" stroke-width="10"/><circle id="ringFg" cx="125" cy="125" r="112" fill="none" stroke="#B4E763" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" transform="rotate(-90 125 125)"/></svg>
+<div class="mpos" id="pM">${mascot({ face, p: procP(j, 0), scale: procScale(j, 0), size: 176, bob: false, oy: PC, shadow: false })}</div></div>
+<div class="pct"><span id="pPct">0</span><small>%</small></div>
+<div class="quip" id="pQuip" aria-live="polite">${quipsOf(j)[0]}</div>
+<div class="card stats"><div><b id="pNow">${fmtMB(v.mb)}</b><span>Size now</span></div><div><b id="pTgt">${fmtMB(j.plan[j.idx].out)}</b><span>Expected</span></div><div><b id="pEta">${fmtLeft(j.totalReal)}</b><span>Time left</span></div></div>
+${n > 1 ? `<div class="items" id="pItems"></div>` : ''}
+<p class="note">If you leave the app, a notification shows the progress.</p>`;
+}
+function paintItems() {
+  const j = S.job, el = $('#pItems'); if (!el) return;
+  el.innerHTML = j.plan.map((x, i) => `<div class="it ${i < j.idx ? 'done' : i === j.idx ? 'now' : ''}"><span class="dot">${ic('check', 11, 3.5)}</span><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.v.name)}</span><span class="num">${i < j.idx ? fmtMB(j.results[i].out) : fmtMB(x.v.mb)}</span></div>`).join('');
+}
+function paintProcess(finish) {
+  const j = S.job; if (!j) return;
+  const it = j.plan[Math.min(j.idx, j.plan.length - 1)], e = finish ? 1 : j.e, pct = Math.floor(j.p * 100);
+  const C = 2 * Math.PI * 112;
+  const set = (id, t) => { const x = document.getElementById(id); if (x && x.textContent !== t) x.textContent = t; };
+  set('pPct', String(finish ? 100 : pct)); const rg = $('#pRing'); if (rg) rg.setAttribute('aria-valuenow', String(finish ? 100 : pct));
+  const fg = $('#ringFg'); if (fg) fg.setAttribute('stroke-dashoffset', (C * (1 - (finish ? 1 : j.p))).toFixed(1));
+  const mm = $('#pM [data-m]');
+  if (mm) { setMascot(mm, procP(j, e), procScale(j, e), PC); if (finish) setFace(mm, 'open'); }
+  set('pNow', fmtMB(lerp(it.v.mb, it.out, e)));
+  set('pTgt', fmtMB(it.out));
+  set('pEta', finish ? 'Done' : fmtLeft(j.totalReal * (1 - j.p)));
+  const qs = quipsOf(j);
+  let q = qs[Math.min(qs.length - 1, Math.floor(j.ip * qs.length))];
+  if (j.kind === 'compress' && j.opt.method === 'size' && j.ip > .9) q = `Checking the size against ${j.opt.targetMB} MB`;
+  if (j.retried) q = j.ip > .9 ? 'Checking the size again' : 'Too big. Trying again, a little smaller';
+  if (finish) q = j.kind === 'compress' ? 'All squeezed' : 'All done';
+  set('pQuip', q);
+  const lab = $('#pItem'); if (lab) { const n = j.plan.length; const t = (n > 1 ? `Video ${Math.min(j.idx + 1, n)} of ${n} · ` : '') + it.v.name; if (lab.textContent !== t) lab.textContent = t; }
+  if (j.plan.length > 1 && (!j._pi || j._pi !== j.idx || finish)) { j._pi = j.idx; paintItems(); }
+}
+/* ================= Result ================= */
+const jobApp = (j) => (j && j.opt.compress && j.opt.method === 'size' && ALLAPPS.find((a) => a[0] === j.opt.sizeSrc)) || null;
+const sendLabel = (a) => (['gmail', 'outlook'].includes(a[0]) ? 'Email with ' : 'Send to ') + a[1];
+/* result: the next step lives in the dock so it is always on the first screen */
+function resultBarHTML() {
+  const a = jobApp(S.job);
+  return a
+    ? `<div class="cta rbar"><button type="button" class="btn sec" data-act="share">${ic('share', 18)}Share</button><button type="button" class="btn pri" data-act="sendApp">${sendLabel(a)}</button></div>`
+    : `<div class="cta rbar"><button type="button" class="btn sec wide" data-act="share">${ic('share', 18)}Share</button></div>`;
+}
+function viewResult() {
+  const j = S.job, R = j.results, n = R.length, o = j.opt, k = j.kind;
+  const tb = sum(R.map((r) => r.v.mb)), ta = sum(R.map((r) => r.out)), saved = tb - ta, pc = Math.round(saved / tb * 100);
+  const first = R[0], v0 = first.v;
+  const ci = Math.min(j.ci || 0, n - 1), cr = R[ci], cv = cr.v;
+  let head, sub;
+  if (k === 'compress') { head = `Saved ${fmtMB(saved)}`; sub = `${fmtMB(tb)} to ${fmtMB(ta)} · ${pc}% smaller`; }
+  else if (k === 'convert') { head = `Now ${o.format.toUpperCase()}`; sub = `${n} video${n > 1 ? 's' : ''} converted · picture untouched`; }
+  else { head = 'Sound removed'; sub = `${n} video${n > 1 ? 's' : ''} muted · picture untouched`; }
+  const trimmed = o.compress && o.trim && n === 1;
+  let card;
+  if (k === 'compress') {
+    const rv = (cls, label) => `<div class="rvp ${cls}" role="button" tabindex="0" data-act="rvToggle" aria-label="Play or pause the ${cls === 'o' ? 'original' : 'compressed'} video"><div class="pvimg">${thumbSVG(cv.scene)}</div><span class="pvbadge${cls === 'o' ? ' o' : ''}">${label}</span><span class="pvt"></span><div class="pvbar"><i></i></div><span class="pvplay">${ic('play', 20)}</span></div>`;
+    card = `${n > 1 ? `<div class="rcap"><b>${esc(cv.name)}</b><span>${ci + 1} of ${n} · tap one below to compare</span></div>` : ''}<div class="cmpcol">${j.deleted ? '' : rv('o', (j.combo ? 'Both originals · ' : 'Original · ') + fmtMB(cv.mb))}${rv('c', 'Compressed · ' + fmtMB(cr.out))}</div>`;
+  } else {
+    card = '';
+  }
+  const did = [];
+  if (j.combo) did.push(['Combined', `2 clips · ${fmtDur(v0.keptDur)}`]);
+  if (o.compress) did.push(['Compressed', trimmed ? `Only ${fmtDur((o.tEnd - o.tStart) * v0.dur)} kept` : (o.method === 'size' ? (jobApp(j) ? `Fits ${jobApp(j)[1]} · ${o.targetMB} MB` : `Target ${o.targetMB} MB`) : easyName(o.quality))]);
+  if (o.convert && o.format.toUpperCase() !== v0.fmt) did.push(['Format', `${v0.fmt} to ${o.format.toUpperCase()}`]);
+  if (o.mute) did.push(['Sound', 'Removed']);
+  if (!o.compress) did.push(['Picture quality', 'Unchanged']);
+  const didHTML = `<div class="card did" style="padding:2px 16px">${did.map(([a, b]) => `<div class="row"><div class="grow mut">${a}</div><span class="v">${b}</span></div>`).join('')}</div>`;
+  const list = n > 1 ? `<div class="res-list card" style="padding:4px 16px">${R.map((r, i) => `<${k === 'compress' ? `button type="button" data-act="rvPick" data-arg="${i}" aria-pressed="${i === ci}"` : 'div'} class="rw"><div class="thumb">${thumbSVG(r.v.scene)}</div><div class="grow"><b>${esc(r.v.name)}</b><span class="mut num">${fmtMB(r.v.mb)} to ${fmtMB(r.out)}</span></div>${k === 'compress' ? `<span class="leaf" style="font-weight:600">−${Math.round((1 - r.out / r.v.mb) * 100)}%</span>` : ''}</${k === 'compress' ? 'button' : 'div'}>`).join('')}</div>` : '';
+  const conf = ['#B4E763', '#FFC83D', '#FF7B7B', '#F3F3F1', '#7FD6FF'];
+  const cf = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, r = 90 + (i % 3) * 26; return `<i style="--c:${conf[i % 5]};--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r * .8 - 20).toFixed(0)}px;--r:${(i * 47) % 360}deg;--d:${(i % 4) * 40}ms"></i>`; }).join('');
+  return `<div class="hd"><div class="grow"><div class="h1">Done</div></div><button type="button" class="ibtn" data-act="done" aria-label="Done, back to Videos">${ic('close', 20)}</button></div>
+<div class="hero"><div class="confetti" aria-hidden="true">${cf}</div>${mascot({ face: 'open', p: k === 'compress' ? 1 : .35, size: 92, arms: 'up' })}<div class="big ${k === 'compress' ? 'leaf' : ''}">${head}</div><div class="sm num">${sub}</div></div>
+${card ? `<div class="rcmp">${card}</div>` : ''}
+${o.replace ? `<div class="rnote">${ic('trash', 18)}<span class="grow">${j.deleted ? (j.srcs.length > 1 ? 'The originals were deleted.' : 'The original was deleted.') : j.answered ? (j.srcs.length > 1 ? 'The originals were kept.' : 'The original was kept.') : (j.srcs.length > 1 ? 'The originals are deleted when you go back or share.' : 'The original is deleted when you go back or share.')}</span></div>` : ''}
+<div class="rmore">${didHTML}</div>${list}
+<div class="meta-chips"><span class="pill">${ic('folder', 13, 2.2)}Movies/Video Compressor</span>${o.meta ? `<span class="pill">${ic('check', 13, 2.6)}Date and location kept</span>` : ''}<span class="pill">${ic('lock', 13, 2.2)}Made on this phone</span></div>`;
+}
+
+
+/* result: two stacked videos, one shared playhead */
+const RV = { playing: false, pos: 0, timer: 0, last: 0 };
+function rvPaint() {
+  const j = S.job; if (!j || !j.results.length) return;
+  const o = j.opt, v = j.results[Math.min(j.ci || 0, j.results.length - 1)].v, part = o.compress && o.trim && j.results.length === 1, D = v.keptDur || (part ? o.tEnd - o.tStart : 1) * v.dur;
+  document.querySelectorAll('.rvp').forEach((el) => {
+    el.classList.toggle('playing', RV.playing);
+    const f = el.querySelector('.pvbar i'); if (f) f.style.width = (RV.pos * 100).toFixed(1) + '%';
+    const t = el.querySelector('.pvt'); if (t) t.textContent = `${fmtDur(RV.pos * D)} / ${fmtDur(D)}`;
+    const img = el.querySelector('.pvimg');
+    if (v.parts) { let k = 0, acc = 0; while (k < v.parts.length - 1 && RV.pos > acc + v.parts[k].frac) { acc += v.parts[k].frac; k++; } if (img.dataset.sc !== v.parts[k].scene) { img.dataset.sc = v.parts[k].scene; img.innerHTML = thumbSVG(v.parts[k].scene); } }
+    const sv = img.querySelector('svg'); if (sv) sv.style.transform = `scale(1.12) translateX(${((.5 - RV.pos) * 8).toFixed(2)}%)`;
+  });
+}
+function rvStart() { if (RV.playing) return; RV.playing = true; if (RV.pos >= .999) RV.pos = 0; RV.last = performance.now(); clearInterval(RV.timer); RV.timer = setInterval(rvTick, 80); rvPaint(); }
+function rvStop() { RV.playing = false; clearInterval(RV.timer); rvPaint(); }
+function rvTick() {
+  if (!document.querySelector('.rvp')) { rvStop(); return; }
+  const now = performance.now(); RV.pos += (now - RV.last) / 1000 / 8; RV.last = now;
+  if (RV.pos >= 1) RV.pos = 0;
+  rvPaint();
+}
+
+/* ================= Saved (the jar) ================= */
+function jarSVG(n, anim) {
+  let r = '';
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / 6), col = i % 6;
+    const x = 50 + col * 20 + (row % 2 ? 10 : 0) + ((i * 7) % 3) - 1, y = 200 - row * 19 + ((i * 5) % 3);
+    const fill = ['#E8A010', '#F5B72A', '#D88F0E', '#FFC83D'][(i * 3) % 4];
+    r += `<g class="${anim ? 'rz' : ''}" style="animation-delay:${anim ? Math.min(i * 28, 900) : 0}ms"><ellipse cx="${x}" cy="${y}" rx="11" ry="9" fill="${fill}" stroke="#FFE58F" stroke-width=".8"/><ellipse cx="${x - 3}" cy="${y - 3}" rx="4" ry="2" fill="#fff" opacity=".16"/><circle cx="${x - 3.6}" cy="${y}" r="1.6" fill="#fff"/><circle cx="${x + 3.6}" cy="${y}" r="1.6" fill="#fff"/></g>`;
+  }
+  return `<svg class="jar" viewBox="0 0 200 230" width="132" height="152" role="img" aria-label="A jar filled with ${n} little raisins"><rect x="58" y="6" width="84" height="20" rx="6" fill="#B4E763"/><rect x="62" y="24" width="76" height="8" rx="3" fill="#7FA63A"/><rect x="30" y="32" width="140" height="190" rx="30" fill="rgba(255,255,255,.05)" stroke="#5A5A60" stroke-width="2.5"/><clipPath id="jc"><rect x="32" y="34" width="136" height="186" rx="28"/></clipPath><g clip-path="url(#jc)">${r}</g><path d="M44 60 Q42 120 46 176" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+}
+const totalSaved = () => sum(S.history.map((h) => Math.max(0, h.before - h.after)));
+function viewSaved() {
+  const tot = totalSaved(), n = clamp(Math.round(tot / 90), 4, 46);
+  const anim = S.jarAnim; S.jarAnim = false;
+  return `<div class="hd"><div class="grow"><div class="h1">Saved</div></div></div>
+<div class="jarcard">${jarSVG(n, anim)}<div><div class="big">${fmtMB(tot)}</div><div class="mut">saved so far.<br>${S.history.length} videos squeezed. One raisin for about every 90 MB.</div></div></div>
+<div class="sec-t">Recent</div><div class="hist card" style="padding:4px 16px">${S.history.slice(0, 12).map((h) => {
+    const d = h.before - h.after, mode = { compress: 'Compressed', convert: 'Converted', mute: 'Muted' }[h.mode];
+    return `<div class="rw"><div class="thumb">${thumbSVG(h.scene)}</div><div class="grow"><b>${esc(h.name)}</b><span class="dd">${fmtMB(h.before)} to ${fmtMB(h.after)}</span></div>${d > h.before * .05 ? `<span class="tag">−${Math.round(d / h.before * 100)}%</span>` : `<span class="dd">${mode}</span>`}</div>`;
+  }).join('')}</div>`;
+}
+
+/* ================= Settings ================= */
+function viewPrefs() {
+  const p = S.prefs;
+  const tg = (k, t, d) => `<div class="row"><div class="grow"><b>${t}</b><span class="d">${d}</span></div><button type="button" class="sw" role="switch" aria-checked="${p[k]}" aria-label="${t}" data-act="ptog" data-arg="${k}"></button></div>`;
+  return `<div class="hd"><div class="grow"><div class="h1">Settings</div></div></div>
+<div class="trust">${ic('lock', 22)}<div><b>Everything stays on this phone</b><span>Video Compressor works offline. There is no sign-in, and your videos are never uploaded.</span></div></div>
+<div class="sec-t">Defaults</div><div class="grp"><div class="row" style="display:block"><b>Video format inside the file</b>${chipsRow(Object.entries(CODEC).map(([k, c]) => [k, c.label]), p.codec, 'pcodec')}</div>${tg('meta', 'Keep date and location', 'New files keep when and where they were filmed.')}${tg('hot', 'Pause when the phone gets hot', 'The app waits a moment, then carries on.')}${tg('notify', 'Notify me when a job finishes', 'Tells you when it is done if you have left the app.')}</div>
+<div class="sec-t">Saving</div><div class="grp"><div class="row"><div class="grow"><b>Save to</b><span class="d">Movies/Video Compressor</span></div></div></div>
+<div class="sec-t">About</div><div class="grp"><button type="button" class="row" style="width:100%;text-align:left" data-act="snack"><div class="grow"><b>Buy Raisin a snack</b><span class="d">There are no ads. Tips keep it that way.</span></div>${ic('star', 20)}</button><div class="row"><div class="grow"><b>Video Compressor</b><span class="d">Prototype 0.2</span></div></div></div>`;
+}
+
+/* ================= Splash ================= */
+function viewSplash() {
+  return `<div class="splash" data-act="skip">${mascot({ face: 'effort', p: 0, size: 190, bob: false, scale: 1 })}<div class="wm">Video<br>Compressor</div><div class="tg">Squeeze the size. Keep the sweetness.</div></div>`;
+}
+function afterSplash() {
+  const m = $('.splash [data-m]'); if (!m) return;
+  const t0 = performance.now(), dur = 1500;
+  const f = () => {
+    if (S.screen !== 'splash') return;
+    const t = clamp((performance.now() - t0) / dur, 0, 1), e = t * t * (3 - 2 * t);
+    setMascot(m, e, 1 - .38 * e);
+    if (t < 1) requestAnimationFrame(f); else { setFace(m, 'happy'); m.classList.add('bob'); }
+  };
+  requestAnimationFrame(f);
+  clearTimeout(splashT); splashT = setTimeout(() => { if (S.screen === 'splash') go('library'); }, 2900);
+}
+
+/* ================= Replace the original: permanent delete, only after Back or Share on the result ================= */
+/* asks once per job. "then" runs after the user answers; if the app is closed first, the original is kept. */
+function afterDelete(then) {
+  const j = S.job;
+  if (!j || j.failed || !j.opt.replace || j.answered) { then(); return; }
+  const n = j.srcs.length, many = n > 1;
+  S.dlg = { then };
+  overlay.innerHTML = `<div class="scrim" data-act="sysNo"></div><div class="sysdlg" role="alertdialog" aria-modal="true" aria-labelledby="sysT" aria-describedby="sysP"><h3 id="sysT">Allow Video Compressor to delete ${many ? n + ' videos' : 'this video'}?</h3><p id="sysP">${many ? 'They are' : 'It is'} deleted permanently and can't be restored.</p><div class="b"><button type="button" data-act="sysNo">Don't allow</button><button type="button" data-act="sysYes">Allow</button></div></div>`;
+  overlay.classList.add('on'); overlay.querySelector('.sysdlg [data-act=sysYes]').focus({ preventScroll: true });
+}
+function answerDelete(yes) {
+  const d = S.dlg, j = S.job; S.dlg = null; closeOverlay(); if (!d || !j) return;
+  j.answered = true; j.deleted = yes;
+  const many = j.srcs.length > 1;
+  toast(yes ? (many ? 'Originals deleted.' : 'Original deleted.') : (many ? 'The originals were kept.' : 'The original was kept.'));
+  if (S.screen === 'result') render({ keepScroll: true });
+  d.then();
+}
+
+/* ================= What can go wrong: failure screens ================= */
+function takeFail() { const f = S.failNext; S.failNext = 'none'; const sel = $('#failSel'); if (sel) sel.value = 'none'; return f; }
+function nextLowerRes(v, o) {
+  const cur = resTarget(o) || Math.min(v.w, v.h);
+  return ['1080', '720', '480', '360'].find((k) => RES[k] < cur) || null;
+}
+function failJob(kind) {
+  const j = S.job; clearInterval(j.timer);
+  j.done = true; j.failed = kind; j.failV = j.plan[Math.min(j.idx, j.plan.length - 1)].v;
+  j.missOut = j.opt.targetMB * 1.08;
+  j.results.forEach((r) => S.history.unshift({ name: r.v.name, before: r.v.mb, after: r.out, mode: j.kind, scene: r.v.scene, date: 'Today' }));
+  if (j.results.length) S.jarAnim = true;
+  if (S.screen === 'process') go('fail');
+}
+function spaceSheet(need) {
+  const free = Math.max(40, Math.round(need * .4));
+  openOverlay(`<div class="sheet" role="dialog" aria-label="Not enough space"><div class="grab"></div><div class="fhd">${mascot({ face: 'sleepy', p: .15, size: 64, bob: false, shadow: false })}<div class="grow"><h3>Not enough space</h3><span class="d">Video Compressor needs about ${fmtMB(need)} free to make the new file. This phone has ${fmtMB(free)} free.</span></div></div><span class="d" style="margin-top:14px">Nothing was changed. Free up some space, or pick a smaller size, then try again.</span><div class="btns"><button type="button" class="btn sec" data-act="closeOv">Close</button><button type="button" class="btn pri" data-act="openStorage">Free up space</button></div></div>`);
+}
+function viewFail() {
+  const j = S.job, k = j.failed, v = j.failV, o = j.opt, saved = j.results.length, many = j.plan.length > 1;
+  const low = k === 'miss' ? nextLowerRes(v, o) : null;
+  const head = k === 'miss' ? `Couldn’t fit ${o.targetMB} MB` : 'Compression had to stop';
+  const body = k === 'miss'
+    ? `Even after a second, smaller try, ${esc(v.name)} came out at about ${fmtMB(j.missOut)}. That is over ${o.targetMB} MB, so it wasn’t saved.`
+    : `Something went wrong while making ${esc(v.name)}. This can happen when the phone is very busy, or when the video file is damaged.`;
+  const safe = `${many ? 'Your originals are' : 'Your original is'} untouched${saved ? `. ${saved} other video${saved > 1 ? 's were' : ' was'} finished and saved` : ', and nothing was saved'}.`;
+  const tip = k === 'miss' ? (low ? `A lower resolution spends the same ${o.targetMB} MB on fewer pixels, so it can fit and still look fine on a phone.` : 'This video is already at its lowest resolution. Try a bigger size or a shorter part.') : 'Trying again usually works. If it keeps stopping, restart the phone or try another copy of the video.';
+  return `<div class="hd"><div class="grow"><div class="h1">Not done</div></div><button type="button" class="ibtn" data-act="failClose" aria-label="Close, back to Videos">${ic('close', 20)}</button></div>
+<div class="hero">${mascot({ face: 'sleepy', p: .15, size: 92, bob: false })}<div class="big">${head}</div></div>
+<p class="fbody">${body}</p>
+<div class="rnote">${ic('lock', 18)}<span class="grow">${safe}</span></div>
+<span class="d" style="margin-top:14px">${tip}</span>`;
+}
+function failBarHTML() {
+  const j = S.job, low = j.failed === 'miss' ? nextLowerRes(j.failV, j.opt) : null;
+  const pri = j.failed === 'miss' ? (low ? `<button type="button" class="btn pri" data-act="retryLower" data-arg="${low}">Try at ${low}p</button>` : '') : '<button type="button" class="btn pri" data-act="retry">Try again</button>';
+  return `<div class="cta rbar"><button type="button" class="btn sec${pri ? '' : ' wide'}" data-act="failBack">Change settings</button>${pri}</div>`;
+}
+
+/* ================= Options: trimming lives behind one row ================= */
+const partHint = (v, o) => !o.compress ? 'Turn on Compression to use this' : (o.pStart > .004 || o.pEnd < .996) ? `Only ${fmtDur((o.pEnd - o.pStart) * v.dur)} of ${fmtDur(v.dur)}, from ${fmtDur(o.pStart * v.dur)}` : 'Off. The whole video is compressed.';
+function partHTML(v, o) {
+  const open = o.trimOpen && o.compress;
+  return `<div class="pcard${open ? ' open' : ''}"><button type="button" class="phd" data-act="ptrim" aria-expanded="${!!open}"${o.compress ? '' : ' disabled'}><span class="ri">${ic('trim', 20)}</span><span class="grow"><b>Compress only a part</b><span class="d" id="partHint">${partHint(v, o)}</span></span>${ic('chev', 16)}</button>${open ? trimHTML2(v, false) : ''}</div>`;
+}
+const VIEWS = { splash: viewSplash, library: viewLibrary, options: viewOptions, process: viewProcess, result: viewResult, saved: viewSaved, prefs: viewPrefs, fail: viewFail };
+const AFTER = { splash: afterSplash, process: () => { paintProcess(); }, result: () => { RV.pos = 0; rvStop(); } };
+
+/* ================= Overlays and messages ================= */
+function toast(msg) {
+  toastEl.innerHTML = `<span>${esc(msg)}</span>`;
+  toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600);
+}
+function openOverlay(html) { overlay.innerHTML = `<div class="scrim" data-act="closeOv"></div>${html}`; overlay.classList.add('on'); const b = overlay.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
+function closeOverlay() { S.sheet = null; overlay.classList.remove('on'); overlay.innerHTML = ''; }
+
+/* ================= Actions ================= */
+const ACT = {
+  nav: (a) => { if (a === 'library') S.tab = 'videos'; go(a); },
+  toggle: (id) => { const i = S.sel.indexOf(id); if (i >= 0) S.sel.splice(i, 1); else if (maxVideos() === 1) S.sel = [id]; else if (S.sel.length >= maxVideos()) { toast('You can pick up to 2 videos.'); return; } else S.sel.push(id); const g = document.getElementById('grid'); if (g) { g.classList.toggle('full', S.ver === 2 && S.sel.length >= 2); g.querySelectorAll('.tile').forEach((t) => t.setAttribute('aria-pressed', String(S.sel.includes(t.dataset.arg)))); } renderDock(); },
+  clearSel: () => { S.sel = []; render({ keepScroll: true }); },
+  sortOpen: () => openOverlay(`<div class="sheet" role="dialog" aria-label="Sort videos"><div class="grab"></div><h3>Sort by</h3><div role="radiogroup" aria-label="Sort by">${[['newest', 'Newest first'], ['largest', 'Largest first'], ['name', 'Name']].map(([k, l]) => `<button type="button" class="opt" role="radio" aria-checked="${S.sort === k}" data-act="sort" data-arg="${k}"><div class="grow"><b>${l}</b></div></button>`).join('')}</div></div>`),
+  sort: (a) => { S.sort = a; closeOverlay(); render({ keepScroll: true }); },
+  album: (a) => { S.album = a; render({ keepScroll: true }); },
+  search: () => { S.searchOpen = !S.searchOpen; if (!S.searchOpen) S.query = ''; render({ keepScroll: true }); const q = $('#q'); if (q) q.focus(); },
+  next: () => { if (!S.sel.length) return; pvStop(); PV.pos = 0; go('options'); },
+  back: () => go('library'),
+  res: (a) => { const o = S.opt; RESN = ''; o.compress = true; if (a === 'custom' && o.res !== 'custom') { const d = dimsFor(jobVids()[0], o.res, o); o.cw = d.w; o.ch = d.h; } o.res = a; render({ keepScroll: true }); },
+  rkeep: () => { const o = S.opt; o.keepShape = !o.keepShape; if (o.keepShape) resFix(); render({ keepScroll: true }); },
+  codec: (a) => { S.opt.codec = a; render({ keepScroll: true }); },
+  adv: () => { S.opt.advOpen = !S.opt.advOpen; render({ keepScroll: true }); },
+  otog: (k) => { S.opt[k] = !S.opt[k]; render({ keepScroll: true }); },
+  run: () => startJob(),
+  done: () => afterDelete(() => { S.sel = []; S.opt = freshOpt(); go('library'); }),
+  share: () => afterDelete(() => openOverlay(`<div class="sheet" role="dialog" aria-label="Share"><div class="grab"></div><h3>Share</h3><div class="mut" style="font-size:14px">Sample targets for the demo.</div><div class="shares">${[['WhatsApp', '#2DB35D', 'W'], ['Gmail', '#E5594F', 'G'], ['Drive', '#3E8BF0', 'D'], ['Messages', '#5F8F3A', 'M'], ['Telegram', '#2FA3DC', 'T'], ['More', '#4A4A50', '…']].map(([n, c, l]) => `<button type="button" data-act="shareTo" data-arg="${n}"><i style="background:${c}">${l}</i>${n}</button>`).join('')}</div></div>`)),
+  sendApp: () => { const a = jobApp(S.job); if (a) afterDelete(() => toast(`Sent to ${a[1]} (demo only)`)); },
+  shareTo: (n) => { closeOverlay(); toast(`Shared with ${n} (demo only)`); },
+  closeOv: () => (S.dlg ? ACT.sysNo() : closeOverlay()),
+  sysNo: () => answerDelete(false),
+  sysYes: () => answerDelete(true),
+  ptrim: () => { S.opt.trimOpen = !S.opt.trimOpen; render({ keepScroll: true }); },
+  openStorage: () => { closeOverlay(); toast('Opens Android storage settings (demo only)'); },
+  retry: () => { const j = S.job; if (!j) return; S.sel = j.sel.slice(); S.job = null; startJob(); },
+  retryLower: (k) => { S.opt.compress = true; S.opt.res = k; ACT.retry(); },
+  failBack: () => { const j = S.job; if (j) S.sel = j.sel.slice(); S.job = null; go('options'); },
+  failClose: () => { S.job = null; S.sel = []; S.opt = freshOpt(); go('library'); },
+  rvPick: (i) => { const j = S.job; if (!j) return; j.ci = Number(i); RV.pos = 0; rvStop(); render({ keepScroll: true }); const r = $('.rcmp'); if (r) view.scrollTop += r.getBoundingClientRect().top - view.getBoundingClientRect().top - 8; },
+  row: (k) => openSheet(k),
+  cmp: () => { const o = S.opt; o.cmpOpen = !o.cmpOpen; if (o.cmpOpen) qsInit(); else o.cmpSec = null; render({ keepScroll: true }); if (o.cmpOpen) cmpReveal('.cmpbox'); },
+  csec: (k) => { const o = S.opt; o.cmpSec = o.cmpSec === k ? null : k; if (o.cmpSec === 'exact') { qsInit(); QS.touched = true; } render({ keepScroll: true }); if (o.cmpSec) cmpReveal(`[data-sec="${k}"]`); },
+  pvToggle: () => { if (PV.playing) pvStop(); else pvStart(); },
+  rvToggle: () => { if (RV.playing) rvStop(); else rvStart(); },
+  cvToggle: () => { if (CV.playing) cvStop(); else cvStart(); },
+  cswap: () => { S.sel.reverse(); cvStop(); CV.pos = 0; render({ keepScroll: true }); },
+  clipReset: (i) => { const v = selVids()[Number(i)]; if (v) delete S.opt.cr[v.id]; cvStop(); CV.pos = 0; render({ keepScroll: true }); },
+  v2q: (a) => { const o = S.opt; if (a === 'off') { o.compress = false; o.trim = false; } else { o.compress = true; if (a === 'size') o.method = 'size'; else { o.method = 'quality'; o.quality = a; o.sizeSrc = null; } } if (a !== 'size') closeOverlay(); render({ keepScroll: true }); },
+  v2f: (a) => { const o = S.opt; if (a === 'keep') o.convert = false; else { o.convert = true; o.format = a; } closeOverlay(); render({ keepScroll: true }); },
+  v2app: (k) => { const a = ALLAPPS.find((x) => x[0] === k), o = S.opt; o.compress = true; o.method = 'size'; o.targetMB = a[2]; o.sizeSrc = k; closeOverlay(); render({ keepScroll: true }); },
+  qsApplyMB: () => { const x = parseFloat(String(QS.draft).replace(',', '.')); if (!(x > 0)) { toast('Type a size in MB first.'); return; } const o = S.opt; o.compress = true; o.method = 'size'; o.targetMB = clamp(x, .5, 100000); o.sizeSrc = 'custom'; closeOverlay(); render({ keepScroll: true }); },
+  partReset: () => { S.opt.pStart = 0; S.opt.pEnd = 1; pvStop(); PV.pos = 0; render({ keepScroll: true }); },
+  ptog: (k) => { S.prefs[k] = !S.prefs[k]; if (k === 'meta') S.opt.meta = S.prefs.meta; render({ keepScroll: true }); },
+  pcodec: (a) => { S.prefs.codec = a; S.opt.codec = a; render({ keepScroll: true }); },
+  snack: () => toast('Thank you. This is a demo, so nothing was charged.'),
+  skip: () => { if (S.screen === 'splash') go('library'); }
+};
+screenEl.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act; if (ACT[a]) ACT[a](t.dataset.arg, t, e);
+});
+screenEl.addEventListener('click', (e) => {
+  const m = e.target.closest('.mascot.tap'); if (m) { m.classList.remove('squish'); void m.offsetWidth; m.classList.add('squish'); setTimeout(() => m.classList.remove('squish'), 520); }
+});
+screenEl.addEventListener('focusin', (e) => { if (e.target.id === 'qfIn' && !QS.touched) { QS.touched = true; qfPaint(); } });
+screenEl.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.in; if (k === 'rw' || k === 'rh') { resFix(); render({ keepScroll: true }); } else if (k === 'res') ACT.res(e.target.value); });
+screenEl.addEventListener('input', (e) => {
+  const t = e.target, k = t.dataset.in; if (!k) return;
+  if (k === 'q') { S.query = t.value; $('#grid').innerHTML = gridHTML(); }
+  else if (k === 'pstart') { S.opt.pStart = Math.min(t.value / 1000, S.opt.pEnd - .04); t.value = Math.round(S.opt.pStart * 1000); PV.pos = S.opt.pStart; updTrim2(); updEst(); pvPaint(); }
+  else if (k === 'pend') { S.opt.pEnd = Math.max(t.value / 1000, S.opt.pStart + .04); t.value = Math.round(S.opt.pEnd * 1000); PV.pos = S.opt.pEnd; updTrim2(); updEst(); pvPaint(); }
+  else if (k === 'qdraft') { QS.draft = t.value; QS.touched = true; qfPaint(); }
+  else if (k === 'rw' || k === 'rh') {
+    const x = parseInt(t.value, 10), o = S.opt, v = jobVids()[0], ar = v.w / v.h; if (isNaN(x)) return; RESN = '';
+    if (k === 'rw') { o.cw = x; if (o.keepShape) { o.ch = Math.round(x / ar); $('#rH').value = o.ch; } } else { o.ch = x; if (o.keepShape) { o.cw = Math.round(x * ar); $('#rW').value = o.cw; } }
+    { const op = document.querySelector('#rSel option[value=custom]'); if (op) op.textContent = `Custom · ${dimTxt(o.cw, o.ch)}`; } $('#rHint').textContent = resHintTxt(o, v); updEst();
+  }
+  else if (k === 'cstart' || k === 'cend') {
+    const i = Number(t.dataset.i), v = selVids()[i], r = (S.opt.cr[v.id] = (S.opt.cr[v.id] || [0, 1]).slice());
+    if (k === 'cstart') { r[0] = Math.min(t.value / 1000, r[1] - .04); t.value = Math.round(r[0] * 1000); } else { r[1] = Math.max(t.value / 1000, r[0] + .04); t.value = Math.round(r[1] * 1000); }
+    const kd = cvTotal(), K = sum(kd) || 1, before = sum(kd.slice(0, i));
+    CV.pos = (before + (k === 'cstart' ? 0 : kd[i] - .001 * K)) / K;
+    updClip(i); updEst(); cvPaint();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.target.id === 'rW' || e.target.id === 'rH')) { e.target.blur(); return; }
+  if (e.key === 'Enter' && e.target.id === 'qfIn') { e.preventDefault(); ACT.qsApplyMB(); return; }
+  if (e.key === 'Escape' && overlay.classList.contains('on')) ACT.closeOv();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && (e.target.classList.contains('pv') || e.target.classList.contains('rvp'))) { e.preventDefault(); e.target.click(); }
+});
+
+/* ================= Page chrome ================= */
+$('#brandM').innerHTML = mascot({ size: 46, p: 0, face: 'wink' });
+$('#fi1').innerHTML = ic('compress', 20); $('#fi2').innerHTML = ic('swap', 20); $('#fi3').innerHTML = ic('volOff', 20);
+const W = 404, H = 824, wrap = $('#deviceWrap'), dev = $('#device');
+function fit() {
+  const narrow = window.matchMedia('(max-width:920px)').matches;
+  const colW = Math.max(240, (narrow ? window.innerWidth - 32 : Math.min(window.innerWidth - 48, 1140) - 470 - 56));
+  let s = Math.min(1, colW / W); if (!narrow) s = Math.min(s, (window.innerHeight - 62 - 40) / H);
+  s = Math.max(.45, s);
+  dev.style.transform = `scale(${s})`; wrap.style.width = W * s + 'px'; wrap.style.height = H * s + 'px';
+}
+window.addEventListener('resize', fit); fit();
+$('#restart').addEventListener('click', () => {
+  if (S.job) clearInterval(S.job.timer);
+  pvStop(); PV.pos = 0; cvStop(); CV.pos = 0;
+  Object.assign(S, { sheet: null, screen: 'splash', tab: 'videos', sel: [], sort: 'newest', album: 'All', query: '', searchOpen: false, opt: freshOpt(), job: null, history: seedHistory(), failNext: 'none', dlg: null, jarAnim: true });
+  closeOverlay(); toastEl.classList.remove('on'); go('splash');
+});
+const TRY = {
+  1: ['In Videos, tap a clip, then <b>Next</b>. A preview sits at the top.', 'Tap <b>Compress only a part</b>, drag the handles, then press play.', 'Tap <b>Compression</b>. It opens right there. Pick <b>WhatsApp</b> under Fit an app, then tap <b>Compress</b>.'],
+  2: ['In Videos, tap <b>two</b> clips, then <b>Next</b>.', 'Tick <b>Combine into one video</b>. Drag the handles on each clip to pick its part.', 'Tap <b>Compression</b> and pick an app, like <b>Gmail</b>. Then tap <b>Combine</b>.']
+};
+const setTry = () => { $('#tryList').innerHTML = TRY[S.ver].map((t) => `<li><span>${t}</span></li>`).join(''); };
+$('#ver').addEventListener('change', (e) => {
+  S.ver = Number(e.target.value); setTry(); pvStop(); cvStop(); if (S.sheet) closeOverlay();
+  if (S.ver === 1 && S.sel.length > 1) S.sel.length = 1;
+  if (S.screen === 'options' || S.screen === 'library') render(); else toast(`Version ${S.ver} is on. Pick from Videos, then tap Next.`);
+});
+$('#failSel').addEventListener('change', (e) => { S.failNext = e.target.value; });
+$('#restart').addEventListener('click', () => { const f = $('#failSel'); if (f) f.value = 'none'; });
+setTry();
+go('splash');
+})();
+</script>
+</body>
+</html>
