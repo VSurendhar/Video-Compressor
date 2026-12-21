@@ -3,7 +3,7 @@
 Design references:
 
 - [design-system.html](design-system.html): colours, typography, components, icons, mascot and screen mocks
-- [prototype](<prototype/Raisin Video Compressor (max 2 videos) (1).html>): clickable walkthrough of Version 1 and Version 2
+- [prototype](prototype/video-compressor.html): clickable walkthrough of Version 1 and Version 2
 
 The app name is **Video Compressor**, including in screen text and the save folder (`Movies/Video Compressor`). "Raisin" is only the mascot's name.
 
