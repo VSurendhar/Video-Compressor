@@ -58,7 +58,7 @@ object AppType {
     val Label = body(14, 20, FontWeight.SemiBold)
     val Caption = body(12, 16)
     val Badge = body(12, 16, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum")
-    val Nav = body(12, 16, FontWeight.Medium)
+    val NavUnSelected = body(12, 16, FontWeight.Medium)
     val NavSelected = body(12, 16, FontWeight.SemiBold)
 }
 
