@@ -43,15 +43,14 @@ import com.voiddeveleopers.videocompressor.core.designsystem.AppPreview
 import com.voiddeveleopers.videocompressor.core.designsystem.AppType
 import com.voiddeveleopers.videocompressor.core.designsystem.SecondaryButton
 import com.voiddeveleopers.videocompressor.core.designsystem.VideoCompressorTheme
+import com.voiddeveleopers.videocompressor.feature.settings.presentation.components.SettingsRoute
+import com.voiddeveleopers.videocompressor.feature.settings.presentation.components.settingsGraph
 import kotlinx.serialization.Serializable
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideosRoute
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.videosGraph
 
 @Serializable
 private data object SavedRoute
-
-@Serializable
-private data object SettingsRoute
 
 @Serializable
 private data class OptionsRoute(val videoId: Long)
@@ -62,7 +61,7 @@ private enum class Tab(val route: Any, val label: Int, val icon: ImageVector) {
     Settings(SettingsRoute, R.string.tab_settings, AppIcons.Gear),
 }
 
-/** The app's navigation graph. Everything except Videos is a placeholder until it has a spec. */
+/** The app's navigation graph. Saved and Options are placeholders until they have a spec. */
 @Composable
 fun AppRoot() {
     val navController = rememberNavController()
@@ -85,7 +84,7 @@ fun AppRoot() {
                 bottomBar = { BottomBar(Tab.Videos, navController::openTab) },
             )
             composable<SavedRoute> { TabPlaceholder(Tab.Saved, navController::openTab) }
-            composable<SettingsRoute> { TabPlaceholder(Tab.Settings, navController::openTab) }
+            settingsGraph(bottomBar = { BottomBar(Tab.Settings, navController::openTab) })
             composable<OptionsRoute> {
                 Placeholder(stringResource(R.string.options_title)) {
                     // Ignores a second tap while the screen is already leaving.

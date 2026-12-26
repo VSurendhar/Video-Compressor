@@ -31,8 +31,7 @@ The app name is **Video Compressor**, including in screen text and the save fold
 - Options: trim, estimated size, compression presets, format, remove sound, more settings (codec, date and location)
 - Result: share
 - Splash screen when the app opens
-- Settings: default codec, keep date and location, "Pause when the phone gets hot" and "Notify me when a job finishes"
-- Settings: a tip button ("Buy Raisin a snack")
+- Settings: default codec, keep date and location, "Notify me when a job finishes", "Save to" folder and app version
 - Failure states: target size missed, not enough space, failed job
 
 ## Version 2: Combine two clips

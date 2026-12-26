@@ -22,6 +22,11 @@ object AppIcons {
         square(4f, 4f), square(13.5f, 4f), square(4f, 13.5f), square(13.5f, 13.5f),
     )
     val Jar = icon("jar", "M8 3.5h8M7 7h10v12a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19z", "M7 11h10")
+    val Lock = icon(
+        "lock",
+        "M7.5 11h9a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-9a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5z",
+        "M8 11V8a4 4 0 0 1 8 0v3",
+    )
     val Gear = icon(
         "gear",
         "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
@@ -51,7 +56,7 @@ object AppIcons {
 private fun AppIconsPreview() = PreviewColumn {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         with(AppIcons) {
-            listOf(Search, Sort, Close, Check, Grid, Jar, Gear).forEach {
+            listOf(Search, Sort, Close, Check, Grid, Jar, Lock, Gear).forEach {
                 Icon(it, it.name, tint = AppColors.TextPrimary)
             }
         }

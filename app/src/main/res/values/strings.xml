@@ -14,6 +14,7 @@
     <string name="sort_name">Name</string>
     <string name="all_folders">All</string>
     <string name="internal_storage">Internal storage</string>
+    <string name="internal_folders_only">Pick a folder from Internal storage.</string>
     <string name="date_today">Today</string>
     <string name="date_yesterday">Yesterday</string>
 
@@ -42,4 +43,18 @@
     <string name="options_title">Options</string>
     <string name="coming_soon">This screen is coming soon.</string>
     <string name="back">Back</string>
+
+    <string name="trust_title">Everything stays on this phone</string>
+    <string name="trust_body">Video Compressor works offline. There is no sign-in, and your videos are never uploaded.</string>
+    <string name="settings_defaults">Defaults</string>
+    <string name="codec_title">Video format inside the file</string>
+    <string name="keep_date_title">Keep date and location</string>
+    <string name="keep_date_body">New files keep when and where they were filmed.</string>
+    <string name="notify_title">Notify me when a job finishes</string>
+    <string name="notify_body">Tells you when it is done if you have left the app.</string>
+    <string name="settings_saving">Saving</string>
+    <string name="save_to">Save to</string>
+    <string name="default_save_folder">Movies/Video Compressor</string>
+    <string name="settings_about">About</string>
+    <string name="version_name">Version %1$s</string>
 </resources>
