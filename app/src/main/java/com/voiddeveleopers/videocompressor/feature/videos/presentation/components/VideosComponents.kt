@@ -73,6 +73,7 @@ import com.voiddeveleopers.videocompressor.core.designsystem.MascotFace
 import com.voiddeveleopers.videocompressor.core.designsystem.PreviewColumn
 import com.voiddeveleopers.videocompressor.core.designsystem.PrimaryButton
 import com.voiddeveleopers.videocompressor.core.designsystem.SecondaryButton
+import com.voiddeveleopers.videocompressor.feature.videos.models.VideoSort
 
 private val ThumbShape = RoundedCornerShape(14.dp)
 

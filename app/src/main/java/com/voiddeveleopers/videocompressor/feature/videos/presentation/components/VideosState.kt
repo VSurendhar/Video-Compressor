@@ -1,6 +1,8 @@
 package com.voiddeveleopers.videocompressor.feature.videos.presentation.components
 
 import androidx.compose.runtime.Immutable
+import com.voiddeveleopers.videocompressor.feature.videos.models.VideoSort
+import com.voiddeveleopers.videocompressor.feature.videos.models.FolderUi
 
 @Immutable
 data class VideoUi(

@@ -2,9 +2,9 @@ package com.voiddeveleopers.videocompressor.feature.videos.presentation
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideoSort
-import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.foldersOf
-import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.visibleVideos
+import com.voiddeveleopers.videocompressor.feature.videos.models.VideoSort
+import com.voiddeveleopers.videocompressor.feature.videos.helper.foldersOf
+import com.voiddeveleopers.videocompressor.feature.videos.helper.visibleVideos
 
 class VideoLibraryTest {
     private val videos = listOf(

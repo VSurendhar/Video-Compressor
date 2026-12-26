@@ -15,12 +15,12 @@ import com.voiddeveleopers.videocompressor.feature.videos.presentation.component
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.accessOnCheck
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.accessOnRequestResult
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideoFormats
-import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideoSort
-import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.foldersOf
-import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.visibleVideos
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideoUi
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideosState
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideosAction
+import com.voiddeveleopers.videocompressor.feature.videos.models.VideoSort
+import com.voiddeveleopers.videocompressor.feature.videos.helper.foldersOf
+import com.voiddeveleopers.videocompressor.feature.videos.helper.visibleVideos
 
 class VideosViewModel(
     private val savedState: SavedStateHandle,

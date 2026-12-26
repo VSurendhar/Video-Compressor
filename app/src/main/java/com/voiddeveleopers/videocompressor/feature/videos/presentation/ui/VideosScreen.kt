@@ -40,7 +40,6 @@ import com.voiddeveleopers.videocompressor.core.designsystem.AppType
 import com.voiddeveleopers.videocompressor.core.designsystem.Mascot
 import com.voiddeveleopers.videocompressor.core.designsystem.VideoCompressorTheme
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.EmptyMessage
-import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.FolderUi
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.LimitedAccessNote
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.PermissionCard
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.SearchField
@@ -56,6 +55,7 @@ import com.voiddeveleopers.videocompressor.feature.videos.presentation.component
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.rememberVideoAccessRequest
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.viewmodel.VideosViewModel
 import org.koin.androidx.compose.koinViewModel
+import com.voiddeveleopers.videocompressor.feature.videos.models.FolderUi
 
 @Composable
 fun VideosRoot(

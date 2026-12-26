@@ -1,13 +1,8 @@
-package com.voiddeveleopers.videocompressor.feature.videos.presentation.components
+package com.voiddeveleopers.videocompressor.feature.videos.helper
 
 import com.voiddeveleopers.videocompressor.feature.videos.domain.Video
-
-// TODO: Put all of these in the helper folder and models folder of the feature.
-
-enum class VideoSort { Newest, Largest, Longest, Name }
-
-/** A folder chip. A null [name] means videos at the root of storage. */
-data class FolderUi(val id: String, val name: String?)
+import com.voiddeveleopers.videocompressor.feature.videos.models.VideoSort
+import com.voiddeveleopers.videocompressor.feature.videos.models.FolderUi
 
 /** Folders by number of videos, most first. */
 fun foldersOf(videos: List<Video>): List<FolderUi> =
