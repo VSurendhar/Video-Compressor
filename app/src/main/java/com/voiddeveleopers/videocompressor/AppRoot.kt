@@ -43,9 +43,9 @@ import com.voiddeveleopers.videocompressor.core.designsystem.AppPreview
 import com.voiddeveleopers.videocompressor.core.designsystem.AppType
 import com.voiddeveleopers.videocompressor.core.designsystem.SecondaryButton
 import com.voiddeveleopers.videocompressor.core.designsystem.VideoCompressorTheme
-import com.voiddeveleopers.videocompressor.feature.videos.presentation.VideosRoute
-import com.voiddeveleopers.videocompressor.feature.videos.presentation.videosGraph
 import kotlinx.serialization.Serializable
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideosRoute
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.videosGraph
 
 @Serializable
 private data object SavedRoute
