@@ -2,6 +2,10 @@ package com.voiddeveleopers.videocompressor.feature.videos.presentation
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideoAccess
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.PermissionSnapshot
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.accessOnCheck
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.accessOnRequestResult
 
 class VideoAccessTest {
     private val refused = PermissionSnapshot(full = false, partial = false, rationale = false)

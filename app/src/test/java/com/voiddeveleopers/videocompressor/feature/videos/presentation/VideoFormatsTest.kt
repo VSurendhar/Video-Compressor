@@ -5,6 +5,7 @@ import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideoFormats
 
 class VideoFormatsTest {
     @Test

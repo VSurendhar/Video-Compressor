@@ -18,6 +18,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideoAccess
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.PermissionSnapshot
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideoSort
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.components.VideosAction
+import com.voiddeveleopers.videocompressor.feature.videos.presentation.viewmodel.VideosViewModel
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VideosViewModelTest {
