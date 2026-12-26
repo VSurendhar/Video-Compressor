@@ -287,6 +287,38 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .hist b{display:block;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hist .dd{font-size:12px;line-height:16px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px;display:block}
 .hist .tag{font-size:12px;line-height:16px;font-weight:var(--w-label);color:var(--gold);white-space:nowrap}
+.hist .tag.bad{color:var(--rose)}
+.hist .tag.run{color:var(--accent)}
+.hist .tag.wait{color:var(--muted)}
+.hist .why{color:var(--rose)}
+.hist .bar{display:block;height:4px;margin-top:8px;border-radius:2px;background:var(--p600);overflow:hidden}
+.hist .bar i{display:block;height:100%;background:var(--accent)}
+.hist .bar.done i{background:var(--gold)}
+.hist .bar.failed i{background:var(--rose)}
+.hist .bar.cancelled i,.hist .bar.waiting i,.hist .bar.queued i{background:var(--line2)}
+.hist .rw.queued .thumb,.hist .rw.cancelled .thumb,.hist .rw.skipped .thumb{filter:grayscale(1);opacity:.4}
+.hist .rw.queued b,.hist .rw.queued .dd,.hist .rw.cancelled b,.hist .rw.skipped b{opacity:.5}
+.hist .end{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;min-width:56px}
+.jlist{margin-top:20px}
+.meta{display:flex;align-items:center;gap:8px;margin-top:6px}
+.jhd .meta{margin-top:0}
+.meta .dd{margin-top:0;white-space:nowrap}
+.st{flex:none;font-size:11px;line-height:16px;font-weight:var(--w-label);padding:1px 8px;border-radius:1000px;border:1.5px solid currentColor;color:var(--muted)}
+.st.ongoing{color:var(--accent)}
+.st.done{color:var(--gold)}
+.st.failed{color:var(--rose)}
+.xbtn{flex:none;font-size:12px;line-height:16px;font-weight:var(--w-label);color:var(--text);padding:4px 10px;border-radius:1000px;border:2px solid var(--line2)}
+.jbar{display:flex;align-items:center;gap:10px;padding-bottom:12px}
+.jbar .bar{flex:1;margin-top:0}
+.job{margin-bottom:12px;padding:4px 16px}
+.job .jhd{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0 8px;text-align:left;color:inherit}
+.job .jhd b{display:block;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.job .jhd .dd{margin-top:2px}
+.job .kids{border-top:2px solid var(--line)}
+.jbar{justify-content:flex-end}
+.job .jhd:has(+ .kids){padding-bottom:12px}
+.job button.jhd > .ic{color:var(--muted);transition:transform .16s}
+.job button.jhd[aria-expanded=true] > .ic{transform:rotate(90deg)}
 .trust{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;background:var(--p800);border:2px solid var(--line);margin-top:8px}
 .trust b{display:block;margin-bottom:4px}
 .trust span{font-size:14px;color:var(--muted);line-height:20px}
@@ -698,16 +730,40 @@ function comboVid() {
 const jobVids = () => comboOn() ? [comboVid()] : selVids();
 
 /* ================= State ================= */
-const seedHistory = () => [
-  { name: 'Wedding_Dance.mp4', before: 1420, after: 388, mode: 'compress', scene: 'party', date: 'Nov 14' },
-  { name: 'Hike_Summit.mp4', before: 860, after: 231, mode: 'compress', scene: 'road', date: 'Nov 12' },
-  { name: 'Class_Notes_Rec.mp4', before: 540, after: 96, mode: 'compress', scene: 'lecture', date: 'Nov 10' },
-  { name: 'Fireworks.mov', before: 478, after: 132, mode: 'compress', scene: 'city', date: 'Nov 9' },
-  { name: 'Garden_Timelapse.mp4', before: 320, after: 79, mode: 'compress', scene: 'puppy', date: 'Nov 9' },
-  { name: 'Skate_Clip.mp4', before: 214, after: 61, mode: 'compress', scene: 'screen', date: 'Nov 7' }
-];
+/* A job is one run. It has one ID and holds one or more videos, compressed one after another. */
+const seedJobs = () => {
+  const V = {
+    wed: ['Wedding_Dance.mp4', 'party', 1420, 388], hike: ['Hike_Summit.mp4', 'road', 2140, 610],
+    cls: ['Class_Notes_Rec.mp4', 'lecture', 540, 96], fire: ['Fireworks.mov', 'city', 2048, 132],
+    gard: ['Garden_Timelapse.mp4', 'puppy', 320, 79], bday: ['Birthday_Party.mp4', 'party', 860, 231],
+    city: ['City_Night_Walk.mov', 'city', 478, 120], pasta: ['Pasta_Recipe.mp4', 'food', 402, 98],
+    skate: ['Skate_Clip.mp4', 'screen', 214, 61], dash: ['Road_Trip_Dashcam.mp4', 'road', 1320, 340],
+    pup: ['Puppy_Zoomies.mp4', 'puppy', 164, 48], beach: ['Beach_Sunset.mp4', 'beach', 1840, 520],
+    lect: ['Lecture_Week_4.mp4', 'lecture', 2140, 300], rec: ['Screen_Recording_1108.mp4', 'screen', 612, 90]
+  };
+  const it = (k, status, pct, why) => { const [name, scene, before, after] = V[k]; return { name, scene, before, after, status, pct: status === 'done' ? 100 : pct || 0, why }; };
+  const job = (id, date, ...items) => ({ id, mode: 'compress', date, items });
+  return [
+    // Newest first on screen. Statuses are deliberately mixed, as real use would be.
+    job(1056, 'Today', it('skate', 'done')),
+    job(1055, 'Today', it('wed', 'done'), it('hike', 'running', 46), it('cls', 'queued'), it('gard', 'queued')),
+    job(1054, 'Today', it('rec', 'cancelled', 58)),
+    job(1053, 'Today', it('beach', 'running', 35)),
+    job(1052, 'Today', it('bday', 'done'), it('city', 'done'), it('pasta', 'failed', 90, 'Couldn’t fit 16 MB')),
+    job(1051, 'Today', it('pup', 'queued')),
+    job(1050, 'Yesterday', it('fire', 'done'), it('gard', 'done')),
+    job(1049, 'Yesterday', it('dash', 'failed', 42, 'Stopped halfway')),
+    job(1048, 'Yesterday', it('dash', 'queued'), it('pasta', 'queued'), it('rec', 'queued')),
+    job(1047, 'Nov 12', it('lect', 'done')),
+    job(1046, 'Nov 12', it('lect', 'done'), it('fire', 'cancelled', 20), it('gard', 'done')),
+    job(1045, 'Nov 11', it('bday', 'done'), it('city', 'done'), it('pasta', 'done')),
+    job(1044, 'Nov 10', it('beach', 'cancelled'), it('skate', 'cancelled'), it('pup', 'cancelled')),
+    job(1043, 'Nov 9', it('wed', 'done'), it('hike', 'failed', 30, 'Not enough space'), it('cls', 'done')),
+    job(1042, 'Nov 8', it('cls', 'done'), it('dash', 'cancelled', 65), it('wed', 'cancelled'))
+  ];
+};
 const freshOpt = () => ({ compress: true, method: 'quality', quality: 'balanced', targetMB: 16, res: 'orig', codec: 'h264', trim: false, tStart: .15, tEnd: .65, pStart: 0, pEnd: 1, convert: false, format: 'mp4', mute: false, replace: false, combine: false, cr: {}, sizeSrc: null, cw: 0, ch: 0, meta: true, keepShape: true, advOpen: false, trimOpen: false, cmpOpen: false, cmpSec: null });
-const S = { ver: 1, sheet: null, screen: 'splash', tab: 'videos', sel: [], sort: 'newest', album: 'All', query: '', searchOpen: false, opt: freshOpt(), prefs: { codec: 'h264', meta: true, hot: true, notify: true }, job: null, history: seedHistory(), failNext: 'none', dlg: null, jarAnim: true };
+const S = { ver: 1, sheet: null, screen: 'splash', tab: 'videos', sel: [], sort: 'newest', album: 'All', query: '', searchOpen: false, opt: freshOpt(), prefs: { codec: 'h264', meta: true, notify: true }, job: null, jobs: seedJobs(), openJobs: {}, failNext: 'none', dlg: null, jarAnim: true };
 
 /* ================= DOM refs ================= */
 const screenEl = $('#screen'), view = $('#view'), dock = $('#dock'), toastEl = $('#toast'), overlay = $('#overlay');
@@ -718,7 +774,7 @@ function go(screen, opts = {}) {
   if (screen !== 'options') { pvStop(); cvStop(); if (S.sheet) closeOverlay(); }
   if (screen !== 'result') rvStop();
   S.screen = screen;
-  if (['library', 'saved', 'prefs'].includes(screen)) S.tab = screen === 'library' ? 'videos' : screen;
+  if (['library', 'jobs', 'prefs'].includes(screen)) S.tab = screen === 'library' ? 'videos' : screen;
   render(opts);
 }
 function render(opts = {}) {
@@ -737,12 +793,12 @@ function renderDock() {
   if (S.screen === 'options') h += ctaHTML();
   if (S.screen === 'result' && j && j.done && !j.failed) h += resultBarHTML();
   if (S.screen === 'fail' && j && j.failed) h += failBarHTML();
-  if (['library', 'saved', 'prefs'].includes(S.screen)) h += navHTML();
+  if (['library', 'jobs', 'prefs'].includes(S.screen)) h += navHTML();
   dock.innerHTML = h;
   if (S.screen === 'options') { updEst(); updTrim2(); pvPaint(); qfPaint(); if (comboOn()) { updClip(0); updClip(1); cvPaint(); } }
 }
 const navHTML = () => {
-  const t = [['videos', 'Videos', 'grid', 'library'], ['saved', 'Saved', 'jar', 'saved'], ['prefs', 'Settings', 'gear', 'prefs']];
+  const t = [['videos', 'Videos', 'grid', 'library'], ['jobs', 'Jobs', 'jar', 'jobs'], ['prefs', 'Settings', 'gear', 'prefs']];
   return `<nav class="nav" aria-label="Main">${t.map(([k, l, i, a]) => `<button type="button" data-act="nav" data-arg="${a}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(i, 22)}<span>${l}</span></button>`).join('')}</nav>`;
 };
 
@@ -1082,7 +1138,7 @@ const procP = (j, e) => j.kind === 'compress' ? e : e * .25;
 const procScale = (j, e) => j.kind === 'compress' ? 1 - .38 * e : 1;
 function complete() {
   const j = S.job; clearInterval(j.timer); j.done = true; j.p = 1; j.e = 1;
-  j.results.forEach((r) => S.history.unshift({ name: r.v.name, before: r.v.mb, after: r.out, mode: j.kind, scene: r.v.scene, date: 'Today' }));
+  recordJob(j);
   S.jarAnim = true;
   if (S.screen === 'process') {
     paintProcess(true);
@@ -1207,16 +1263,110 @@ function jarSVG(n, anim) {
   }
   return `<svg class="jar" viewBox="0 0 200 230" width="132" height="152" role="img" aria-label="A jar filled with ${n} little raisins"><rect x="58" y="6" width="84" height="20" rx="6" fill="#B4E763"/><rect x="62" y="24" width="76" height="8" rx="3" fill="#7FA63A"/><rect x="30" y="32" width="140" height="190" rx="30" fill="rgba(255,255,255,.05)" stroke="#5A5A60" stroke-width="2.5"/><clipPath id="jc"><rect x="32" y="34" width="136" height="186" rx="28"/></clipPath><g clip-path="url(#jc)">${r}</g><path d="M44 60 Q42 120 46 176" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
 }
-const totalSaved = () => sum(S.history.map((h) => Math.max(0, h.before - h.after)));
-function viewSaved() {
-  const tot = totalSaved(), n = clamp(Math.round(tot / 90), 4, 46);
+const doneItems = () => S.jobs.flatMap((g) => g.items.filter((x) => x.status === 'done'));
+const totalSaved = () => sum(doneItems().map((x) => Math.max(0, x.before - x.after)));
+/* ================= Jobs ================= */
+const JOB_STATES = { ongoing: 'Ongoing', waiting: 'Waiting', done: 'Finished', failed: 'Failed', cancelled: 'Cancelled' };
+const has = (g, s) => g.items.some((x) => x.status === s);
+const jobState = (g) => has(g, 'running') ? 'ongoing' : has(g, 'queued') ? 'waiting'
+  : has(g, 'failed') ? 'failed' : has(g, 'cancelled') ? 'cancelled' : 'done';
+const jobOpenNow = (g) => S.openJobs[g.id] ?? jobState(g) === 'ongoing';
+const statusTag = (g) => `<span class="st ${jobState(g)}">${JOB_STATES[jobState(g)]}</span>`;
+const groupName = (g) => `Group ${S.jobs.filter((x) => x.items.length > 1 && x.id <= g.id).length}`;
+const jobPct = (g) => Math.floor(sum(g.items.map((x) => x.pct || 0)) / g.items.length);
+const pctLess = (before, after) => Math.round((before - after) / before * 100);
+
+/* Videos in a job run one at a time. When a job has nothing left, the oldest waiting job starts. */
+function runNext(g) {
+  const next = g.items.find((x) => x.status === 'queued')
+    || [...S.jobs].reverse().filter((o) => jobState(o) === 'waiting').flatMap((o) => o.items).find((x) => x.status === 'queued');
+  if (next) next.status = 'running';
+}
+function cancelJob(arg) {
+  const [id, i] = arg.split(':').map((n) => (n === undefined ? n : Number(n)));
+  const g = S.jobs.find((x) => x.id === id); if (!g) return;
+  const items = i === undefined ? g.items : [g.items[i]];
+  const wasRunning = items.some((x) => x.status === 'running');
+  items.forEach((x) => { if (x.status === 'running' || x.status === 'queued') x.status = 'cancelled'; });
+  S.openJobs[g.id] = jobOpenNow(g) || i !== undefined;
+  if (wasRunning) runNext(g);
+  toast(i === undefined ? `${groupName(g)} cancelled.` : `${g.items[i].name} cancelled.`);
+  render({ keepScroll: true });
+}
+/* Progress moves only while Jobs is on screen. Bars are updated in place; the list redraws when a video finishes. */
+setInterval(() => {
+  if (S.screen !== 'jobs') return;
+  const running = S.jobs.flatMap((g) => g.items.filter((x) => x.status === 'running').map((x) => [g, x]));
+  let finished = false;
+  running.forEach(([g, x]) => {
+    x.pct = Math.min(100, x.pct + 1);
+    if (x.pct >= 100) { x.status = 'done'; finished = true; runNext(g); return; }
+    const key = `${g.id}:${g.items.indexOf(x)}`;
+    [[key, x.pct], [String(g.id), jobPct(g)]].forEach(([k, p]) => {
+      document.querySelectorAll(`#view [data-bar="${k}"]`).forEach((el) => { el.setAttribute('aria-valuenow', p); el.firstChild.style.width = p + '%'; });
+      document.querySelectorAll(`#view [data-pct="${k}"]`).forEach((el) => { el.textContent = p + '%'; });
+    });
+  });
+  if (finished) { S.jarAnim = false; render({ keepScroll: true }); }
+}, 600);
+
+function recordJob(j) {
+  const items = j.plan.map((x, i) => {
+    const base = { name: x.v.name, scene: x.v.scene, before: x.v.mb };
+    if (i < j.results.length) return { ...base, after: j.results[i].out, status: 'done', pct: 100 };
+    if (i === j.results.length) return { ...base, status: 'failed', pct: j.failed === 'miss' ? 90 : 42, why: j.failed === 'miss' ? `Couldn’t fit ${j.opt.targetMB} MB` : 'Stopped halfway' };
+    return { ...base, status: 'skipped', pct: 0 };
+  });
+  S.jobs.unshift({ id: Math.max(...S.jobs.map((g) => g.id)) + 1, mode: j.kind, date: 'Today', items });
+}
+const jobBar = (key, pct, state, label) => `<span class="bar ${state}" data-bar="${key}" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span>`;
+const cancelBtn = (arg, label) => `<button type="button" class="xbtn" data-act="jobCancel" data-arg="${arg}" aria-label="Cancel ${esc(label)}">Cancel</button>`;
+
+function jobItemHTML(g, x, i, meta) {
+  const key = `${g.id}:${i}`, mode = { compress: 'Compressed', convert: 'Converted', mute: 'Muted' }[g.mode];
+  let line, tag;
+  if (x.status === 'done') {
+    const less = pctLess(x.before, x.after);
+    line = `${fmtMB(x.before)} to ${fmtMB(x.after)}`;
+    tag = less > 5 ? `<span class="tag">−${less}%</span>` : `<span class="tag wait">${mode}</span>`;
+  } else if (x.status === 'running') {
+    line = `${fmtMB(x.before)} to about ${fmtMB(x.after)}`;
+    tag = `<span class="tag run" data-pct="${key}">${x.pct}%</span>`;
+  } else if (x.status === 'failed') {
+    line = `${fmtMB(x.before)} · <span class="why">${esc(x.why)}</span>`;
+    tag = '<span class="tag bad">Failed</span>';
+  } else {
+    line = fmtMB(x.before);
+    tag = `<span class="tag wait">${{ queued: 'Waiting', cancelled: 'Cancelled', skipped: 'Not started' }[x.status]}</span>`;
+  }
+  const live = x.status === 'running' || x.status === 'queued';
+  return `<div class="rw ${x.status}"><div class="thumb">${thumbSVG(x.scene)}</div><div class="grow"><b>${esc(x.name)}</b><span class="dd">${line}</span>${meta ? `<span class="meta">${statusTag(g)}<span class="dd">${meta}</span></span>` : ''}${x.status === 'running' ? jobBar(key, x.pct, x.status, x.name) : ''}</div><div class="end">${meta && x.status !== 'done' && x.status !== 'running' ? '' : tag}${live ? cancelBtn(key, x.name) : ''}</div></div>`;
+}
+function jobHTML(g) {
+  const n = g.items.length, state = jobState(g), live = state === 'ongoing' || state === 'waiting';
+  // A single video needs no group header: its job ID sits on the row.
+  if (n === 1) return `<div class="hist card job">${jobItemHTML(g, g.items[0], 0, g.date)}</div>`;
+  const done = g.items.filter((x) => x.status === 'done'), count = (s) => g.items.filter((x) => x.status === s).length;
+  const before = sum(done.map((x) => x.before)), after = sum(done.map((x) => x.after));
+  const summary = state === 'ongoing' ? `${done.length} of ${n} done`
+    : state === 'waiting' ? `${n} videos`
+    : count('failed') ? `${count('failed')} of ${n} failed`
+    : count('cancelled') ? (count('cancelled') === n ? `All ${n} cancelled` : `${count('cancelled')} of ${n} cancelled`)
+    : `${n} videos`;
+  const open = jobOpenNow(g);
+  const total = (state === 'done' || state === 'ongoing') && done.length ? `<span class="dd">${fmtMB(before)} to ${fmtMB(after)}${live ? ' so far' : ''}</span>` : '';
+  const tag = state === 'ongoing' ? `<span class="tag run" data-pct="${g.id}">${jobPct(g)}%</span>`
+    : state === 'done' && pctLess(before, after) > 5 ? `<span class="tag">−${pctLess(before, after)}%</span>` : '';
+  return `<div class="hist card job"><button type="button" class="jhd" data-act="jobOpen" data-arg="${g.id}" aria-expanded="${open}"><div class="grow"><span class="meta"><b>${groupName(g)}</b>${statusTag(g)}</span><span class="dd">${g.date} · ${summary}</span>${total}</div>${tag}${ic('chev', 16)}</button>
+${live ? `<div class="jbar">${state === 'ongoing' ? jobBar(String(g.id), jobPct(g), state, groupName(g)) : ''}<button type="button" class="xbtn" data-act="jobCancel" data-arg="${g.id}" aria-label="Cancel all of ${groupName(g)}">Cancel all</button></div>` : ''}${open ? `<div class="kids">${g.items.map((x, i) => jobItemHTML(g, x, i)).join('')}</div>` : ''}</div>`;
+}
+function viewJobs() {
+  const tot = totalSaved(), n = clamp(Math.round(tot / 90), 4, 46), count = doneItems().length;
   const anim = S.jarAnim; S.jarAnim = false;
-  return `<div class="hd"><div class="grow"><div class="h1">Saved</div></div></div>
-<div class="jarcard">${jarSVG(n, anim)}<div><div class="big">${fmtMB(tot)}</div><div class="mut">saved so far.<br>${S.history.length} videos squeezed. One raisin for about every 90 MB.</div></div></div>
-<div class="sec-t">Recent</div><div class="hist card" style="padding:4px 16px">${S.history.slice(0, 12).map((h) => {
-    const d = h.before - h.after, mode = { compress: 'Compressed', convert: 'Converted', mute: 'Muted' }[h.mode];
-    return `<div class="rw"><div class="thumb">${thumbSVG(h.scene)}</div><div class="grow"><b>${esc(h.name)}</b><span class="dd">${fmtMB(h.before)} to ${fmtMB(h.after)}</span></div>${d > h.before * .05 ? `<span class="tag">−${Math.round(d / h.before * 100)}%</span>` : `<span class="dd">${mode}</span>`}</div>`;
-  }).join('')}</div>`;
+  const list = [...S.jobs].sort((x, y) => y.id - x.id).map(jobHTML).join('');
+  return `<div class="hd"><div class="grow"><div class="h1">Jobs</div></div></div>
+<div class="jarcard">${jarSVG(n, anim)}<div><div class="big">${fmtMB(tot)}</div><div class="mut">saved so far.<br>${count} videos squeezed. One raisin for about every 90 MB.</div></div></div>
+<div class="jlist">${list || `<div class="empty">${mascot({ face: 'sleepy', size: 84, p: 1 })}<span>Nothing here yet.</span></div>`}</div>`;
 }
 
 /* ================= Settings ================= */
@@ -1225,9 +1375,9 @@ function viewPrefs() {
   const tg = (k, t, d) => `<div class="row"><div class="grow"><b>${t}</b><span class="d">${d}</span></div><button type="button" class="sw" role="switch" aria-checked="${p[k]}" aria-label="${t}" data-act="ptog" data-arg="${k}"></button></div>`;
   return `<div class="hd"><div class="grow"><div class="h1">Settings</div></div></div>
 <div class="trust">${ic('lock', 22)}<div><b>Everything stays on this phone</b><span>Video Compressor works offline. There is no sign-in, and your videos are never uploaded.</span></div></div>
-<div class="sec-t">Defaults</div><div class="grp"><div class="row" style="display:block"><b>Video format inside the file</b>${chipsRow(Object.entries(CODEC).map(([k, c]) => [k, c.label]), p.codec, 'pcodec')}</div>${tg('meta', 'Keep date and location', 'New files keep when and where they were filmed.')}${tg('hot', 'Pause when the phone gets hot', 'The app waits a moment, then carries on.')}${tg('notify', 'Notify me when a job finishes', 'Tells you when it is done if you have left the app.')}</div>
+<div class="sec-t">Defaults</div><div class="grp"><div class="row" style="display:block"><b>Video format inside the file</b>${chipsRow(Object.entries(CODEC).map(([k, c]) => [k, c.label]), p.codec, 'pcodec')}</div>${tg('meta', 'Keep date and location', 'New files keep when and where they were filmed.')}${tg('notify', 'Notify me when a job finishes', 'Tells you when it is done if you have left the app.')}</div>
 <div class="sec-t">Saving</div><div class="grp"><div class="row"><div class="grow"><b>Save to</b><span class="d">Movies/Video Compressor</span></div></div></div>
-<div class="sec-t">About</div><div class="grp"><button type="button" class="row" style="width:100%;text-align:left" data-act="snack"><div class="grow"><b>Buy Raisin a snack</b><span class="d">There are no ads. Tips keep it that way.</span></div>${ic('star', 20)}</button><div class="row"><div class="grow"><b>Video Compressor</b><span class="d">Prototype 0.2</span></div></div></div>`;
+<div class="sec-t">About</div><div class="grp"><div class="row"><div class="grow"><b>Video Compressor</b><span class="d">Prototype 0.2</span></div></div></div>`;
 }
 
 /* ================= Splash ================= */
@@ -1276,8 +1426,8 @@ function failJob(kind) {
   const j = S.job; clearInterval(j.timer);
   j.done = true; j.failed = kind; j.failV = j.plan[Math.min(j.idx, j.plan.length - 1)].v;
   j.missOut = j.opt.targetMB * 1.08;
-  j.results.forEach((r) => S.history.unshift({ name: r.v.name, before: r.v.mb, after: r.out, mode: j.kind, scene: r.v.scene, date: 'Today' }));
-  if (j.results.length) S.jarAnim = true;
+  recordJob(j);
+  S.jarAnim = true;
   if (S.screen === 'process') go('fail');
 }
 function spaceSheet(need) {
@@ -1311,7 +1461,7 @@ function partHTML(v, o) {
   const open = o.trimOpen && o.compress;
   return `<div class="pcard${open ? ' open' : ''}"><button type="button" class="phd" data-act="ptrim" aria-expanded="${!!open}"${o.compress ? '' : ' disabled'}><span class="ri">${ic('trim', 20)}</span><span class="grow"><b>Compress only a part</b><span class="d" id="partHint">${partHint(v, o)}</span></span>${ic('chev', 16)}</button>${open ? trimHTML2(v, false) : ''}</div>`;
 }
-const VIEWS = { splash: viewSplash, library: viewLibrary, options: viewOptions, process: viewProcess, result: viewResult, saved: viewSaved, prefs: viewPrefs, fail: viewFail };
+const VIEWS = { splash: viewSplash, library: viewLibrary, options: viewOptions, process: viewProcess, result: viewResult, jobs: viewJobs, prefs: viewPrefs, fail: viewFail };
 const AFTER = { splash: afterSplash, process: () => { paintProcess(); }, result: () => { RV.pos = 0; rvStop(); } };
 
 /* ================= Overlays and messages ================= */
@@ -1368,7 +1518,8 @@ const ACT = {
   partReset: () => { S.opt.pStart = 0; S.opt.pEnd = 1; pvStop(); PV.pos = 0; render({ keepScroll: true }); },
   ptog: (k) => { S.prefs[k] = !S.prefs[k]; if (k === 'meta') S.opt.meta = S.prefs.meta; render({ keepScroll: true }); },
   pcodec: (a) => { S.prefs.codec = a; S.opt.codec = a; render({ keepScroll: true }); },
-  snack: () => toast('Thank you. This is a demo, so nothing was charged.'),
+  jobOpen: (id) => { const g = S.jobs.find((x) => x.id === Number(id)); S.openJobs[id] = !jobOpenNow(g); render({ keepScroll: true }); },
+  jobCancel: (arg) => cancelJob(arg),
   skip: () => { if (S.screen === 'splash') go('library'); }
 };
 screenEl.addEventListener('click', (e) => {
@@ -1421,7 +1572,7 @@ window.addEventListener('resize', fit); fit();
 $('#restart').addEventListener('click', () => {
   if (S.job) clearInterval(S.job.timer);
   pvStop(); PV.pos = 0; cvStop(); CV.pos = 0;
-  Object.assign(S, { sheet: null, screen: 'splash', tab: 'videos', sel: [], sort: 'newest', album: 'All', query: '', searchOpen: false, opt: freshOpt(), job: null, history: seedHistory(), failNext: 'none', dlg: null, jarAnim: true });
+  Object.assign(S, { sheet: null, screen: 'splash', tab: 'videos', sel: [], sort: 'newest', album: 'All', query: '', searchOpen: false, opt: freshOpt(), job: null, jobs: seedJobs(), openJobs: {}, failNext: 'none', dlg: null, jarAnim: true });
   closeOverlay(); toastEl.classList.remove('on'); go('splash');
 });
 const TRY = {

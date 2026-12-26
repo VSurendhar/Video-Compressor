@@ -27,7 +27,7 @@ The app name is **Video Compressor**, including in screen text and the save fold
 
 ### Also part of Version 1 (from the design)
 
-- Videos: search, sort, filter chips, Saved and Settings tabs
+- Videos: search, sort, filter chips, Jobs and Settings tabs
 - Options: trim, estimated size, compression presets, format, remove sound, more settings (codec, date and location)
 - Result: share
 - Splash screen when the app opens
@@ -44,4 +44,4 @@ The app name is **Video Compressor**, including in screen text and the save fold
 
 ## Screens without mocks
 
-Splash, Saved, Settings and the failure states are shown only in the prototype. The progress notification has no mock in either file. The permission screen has no mock in either file and will be designed from the colours, typography and components in the design system.
+Splash, Jobs, Settings and the failure states are shown only in the prototype. The progress notification has no mock in either file. The permission screen has no mock in either file and will be designed from the colours, typography and components in the design system.
