@@ -1,5 +1,10 @@
 package com.voiddeveleopers.videocompressor.di
 
+import androidx.room.Room
+import com.voiddeveleopers.videocompressor.feature.jobs.data.JobDatabase
+import com.voiddeveleopers.videocompressor.feature.jobs.data.RoomJobDataSource
+import com.voiddeveleopers.videocompressor.feature.jobs.domain.JobLocalDataSource
+import org.koin.android.ext.koin.androidContext
 import com.voiddeveleopers.videocompressor.feature.videos.data.MediaStoreVideoDataSource
 import com.voiddeveleopers.videocompressor.feature.videos.domain.VideoDataSource
 import org.koin.core.module.dsl.singleOf
@@ -10,6 +15,12 @@ import com.voiddeveleopers.videocompressor.feature.settings.data.SharedPrefsSett
 import com.voiddeveleopers.videocompressor.feature.settings.domain.SettingsRepository
 import com.voiddeveleopers.videocompressor.feature.settings.presentation.viewmodel.SettingsViewModel
 import com.voiddeveleopers.videocompressor.feature.videos.presentation.viewmodel.VideosViewModel
+
+val jobsModule = module {
+    single { Room.databaseBuilder(androidContext(), JobDatabase::class.java, JobDatabase.NAME).build() }
+    single { get<JobDatabase>().jobDao() }
+    single<JobLocalDataSource> { RoomJobDataSource(get()) }
+}
 
 val videosModule = module {
     singleOf(::MediaStoreVideoDataSource) { bind<VideoDataSource>() }
